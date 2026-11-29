@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
 
-GNU_USAGE='Filesystem     1024-blocks      Used Available Capacity Mounted on
+export GNU_USAGE='Filesystem     1024-blocks      Used Available Capacity Mounted on
 /dev/sda1        104857600  57671680  47185920      55% /'
 
-BSD_USAGE='Filesystem   1024-blocks      Used Available Capacity  Mounted on
+export BSD_USAGE='Filesystem   1024-blocks      Used Available Capacity  Mounted on
 /dev/disk3s1s1 104857600  57671680  47185920    55%    /'
 
-GNU_ALL='Filesystem      Size  Used Avail Use% Mounted on
+export GNU_ALL='Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           1.6G  2.0M  1.6G   1% /run
 /dev/sda1       100G   55G   45G  55% /
 /dev/sda2       500M  100M  400M  20% /boot
 /dev/sdb1       1.0T  300G  700G  30% /data
 /dev/loop0      100M  100M     0 100% /snap/core'
 
-BSD_ALL='Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+export BSD_ALL='Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
 /dev/disk3s1s1   926Gi    12Gi    15Gi    45%    426k  157M    0%   /
 devfs            200Ki   200Ki     0Bi   100%     692     0  100%   /dev
 /dev/disk3s5     926Gi   890Gi    15Gi    99%    2.1M  157M    1%   /System/Volumes/Data
@@ -86,9 +85,9 @@ fake_date() {
 
 fake_df() {
   quiet "$1" 'printf "'"$1"' %s\n" "$*" >>"'"${FAKE}"'/asked"
-file="'"${FAKE}"'/df.$(printf "%s" "$*" | tr -c "A-Za-z0-9_.-" "_")"
-[ -f "${file}" ] || exit 1
-exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "${file}"'
+file="'"${FAKE}/df.\$(printf \"%s\" \"\$*\" | tr -c \"A-Za-z0-9_.-\" \"_\")\"
+[ -f \"\${file}\" ] || exit 1
+exec \"${BATS_TEST_TMPDIR}/farm/cat\" \"\${file}\""
 }
 
 df_says() {
@@ -111,8 +110,8 @@ says() {
 
 diskstats() {
   printf '%s\n' "$1" >"${FAKE}/proc.diskstats"
-  quiet cat 'case "$1" in
-/proc/diskstats) printf "cat %s\n" "$1" >>"'"${FAKE}"'/asked"; exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.diskstats" ;;
+  quiet cat "case \"\$1\" in
+/proc/diskstats) printf \"cat %s\\n\" \"\$1\" >>\"${FAKE}"'/asked"; exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.diskstats" ;;
 *) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
 esac'
 }
@@ -220,8 +219,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" "$@"
 }
 
 tool_path() {
@@ -234,9 +234,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

@@ -127,7 +127,7 @@ The same example, with a few more options, is in [examples/status-right.tmux.con
 
 ### Labels and widths
 
-`@disk_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@disk_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays. The default, `ascii`, adds no labels. The metrics are `percentage`, `used`, `total`, `free`, `read`, `write`, `inodes`, `purgeable`, `graph`, `fill_rate`, `full_eta`, `mounts` and `all`, written with dashes in a command option, such as `--fill-rate-label`.
+`@disk_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@disk_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. The default, `ascii`, adds no labels. The metrics are `percentage`, `used`, `total`, `free`, `read`, `write`, `inodes`, `purgeable`, `graph`, `fill_rate`, `full_eta`, `mounts` and `all`, written with dashes in a command option, such as `--fill-rate-label`.
 
 | Metric | `nerd` glyph |
 |:-------|:-------------|

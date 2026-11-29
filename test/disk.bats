@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/disk_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/disk_helpers.bash"
@@ -164,10 +163,11 @@ shows() {
   # Arrange
   option total 1843
   sampled 55
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr env LC_ALL=pt_BR.UTF-8 ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" status total
+  run --separate-stderr env LC_ALL=pt_BR.UTF-8 "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" status total
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -178,10 +178,11 @@ shows() {
   # Arrange
   option fill_rate 2.1
   sampled 55
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr env LC_ALL=pt_BR.UTF-8 ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" status fill_rate
+  run --separate-stderr env LC_ALL=pt_BR.UTF-8 "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/disk-revamped" status fill_rate
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -352,6 +353,20 @@ shows() {
   [[ "${output}" == "U 55G" ]]
 }
 
+@test "disk - in the nerd set a label set to off prints the value with no label and no glyph" {
+  # Arrange
+  option icons nerd
+  option used 55
+  option used_label off
+  sampled 55
+
+  # Act
+  tool status used
+
+  # Assert
+  [[ "${output}" == "55G" ]]
+}
+
 @test "disk - the icon and the colours take no label even in the nerd set" {
   # Arrange
   option icons nerd
@@ -479,7 +494,7 @@ shows() {
 
 @test "disk - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(disk_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if disk_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(disk_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if disk_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run disk "${script}"

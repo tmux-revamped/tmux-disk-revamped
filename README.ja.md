@@ -127,7 +127,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 
 ### ラベルと幅
 
-`@disk_revamped_<metric>_label`は、値が空でないときだけ、メトリクスの前にアイコンや語を出力します。`@disk_revamped_icons`を`nerd`にすると、下のすべてのメトリクスにNerd Fontのグリフが付きます。メトリクス自身のラベルがセットより優先され、空に設定したラベルは既定値を意味するのでグリフが残ります。既定の`ascii`ではラベルを付けません。メトリクスは`percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts`、`all`で、コマンドのオプションでは`--fill-rate-label`のようにダッシュで書きます。
+`@disk_revamped_<metric>_label`は、値が空でないときだけ、メトリクスの前にアイコンや語を出力します。`@disk_revamped_icons`を`nerd`にすると、下のすべてのメトリクスにNerd Fontのグリフが付きます。メトリクス自身のラベルがセットより優先され、空に設定したラベルは既定値を意味するのでグリフが残ります。ラベルもグリフも出さないには、ラベルを`off`にします。既定の`ascii`ではラベルを付けません。メトリクスは`percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts`、`all`で、コマンドのオプションでは`--fill-rate-label`のようにダッシュで書きます。
 
 | メトリクス | `nerd`のグリフ |
 |:------|:-----------|

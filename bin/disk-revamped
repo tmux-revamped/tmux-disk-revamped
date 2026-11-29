@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 disk_revamped_self="$0"
 case "${disk_revamped_self}" in
 */*) ;;
-*) disk_revamped_self="$(command -v -- "${disk_revamped_self}")" ;;
+*) disk_revamped_self="$(command -v -- "${disk_revamped_self}")" || exit ;;
 esac
 disk_revamped_lib="$(cd "${disk_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${disk_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/disk.sh
-. "${REVAMPED_LIB}/disk.sh"
+. "${REVAMPED_LIB}/disk.sh" || exit
 
 disk_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=disk-revamped REVAMPED_UI_VERSION="${DISK_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="usage, free space and fill rate in the status bar"
   if [ -n "${DISK_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${DISK_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=DISK_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 disk_revamped_usage() {
-  disk_revamped_interface
+  disk_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 disk_revamped_bad() {
-  disk_revamped_interface
+  disk_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -213,7 +213,7 @@ disk_revamped_doctor_df() {
   disk_revamped_df_tool
   disk_revamped_doctor_df_path=$(command -v "${DISK_REVAMPED_DF}" 2>/dev/null) || disk_revamped_doctor_df_path=""
   if [ -n "${disk_revamped_doctor_df_path}" ]; then
-    disk_revamped_doctor_df_flavor=$(revamped_doctor_flavor "${disk_revamped_doctor_df_path}")
+    disk_revamped_doctor_df_flavor=$(revamped_doctor_flavor "${disk_revamped_doctor_df_path}") || return
     revamped_doctor_line df ok "${disk_revamped_doctor_df_path}, ${disk_revamped_doctor_df_flavor}"
     return 0
   fi
@@ -257,16 +257,15 @@ disk_revamped_doctor_popup() {
 }
 
 disk_revamped_doctor_settings() {
-  disk_revamped_doctor_settings_rows=$(disk_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  disk_revamped_doctor_settings_rows=$(disk_revamped_setting_rows) || return
   revamped_doctor_settings "${DISK_REVAMPED_KINDS}" "${disk_revamped_doctor_settings_rows}"
 }
 
 disk_revamped_doctor() {
-  disk_revamped_plan
+  disk_revamped_plan || return
   revamped_doctor_tmux
   disk_revamped_doctor_popup
-  disk_revamped_doctor_df
+  disk_revamped_doctor_df || return
   if revamped_is_macos; then
     disk_revamped_doctor_macos
   else
@@ -274,26 +273,26 @@ disk_revamped_doctor() {
   fi
   disk_revamped_doctor_stty
   revamped_doctor_notifier
-  disk_revamped_doctor_settings
+  disk_revamped_doctor_settings || return
   disk_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools du sort awk sed tr date cat
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools du sort awk sed tr date cat || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 disk_revamped_list() {
-  disk_revamped_plan
+  disk_revamped_plan || return
   if [ -n "${disk_revamped_json}" ]; then
-    disk_revamped_json
+    disk_revamped_json || return
     return 0
   fi
   disk_revamped_lines
 }
 
 disk_revamped_apply_command() {
-  disk_revamped_apply
-  disk_revamped_apply_command_sent=$(disk_revamped_bindings)
+  disk_revamped_apply || return 1
+  disk_revamped_apply_command_sent=$(disk_revamped_bindings) || return
   case "${disk_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${disk_revamped_apply_command_sent}" ;;
@@ -301,10 +300,10 @@ disk_revamped_apply_command() {
 }
 
 disk_revamped_read_all() {
-  disk_revamped_load
+  disk_revamped_load || return
   DISK_REVAMPED_WANT="${DISK_REVAMPED_S_published}"
   [ "$1" != all ] || DISK_REVAMPED_WANT="${DISK_REVAMPED_METRICS}"
-  disk_revamped_refresh
+  disk_revamped_refresh || return
   [ "${DISK_REVAMPED_STORED}" = 1 ] || disk_revamped_bad "no tmux server is running, so the reading has nowhere to go"
 }
 
@@ -317,7 +316,7 @@ disk_revamped_closing() {
 }
 
 disk_revamped_refresh_command() {
-  disk_revamped_read_all published
+  disk_revamped_read_all published || return
   disk_revamped_closing Refreshed
 }
 
@@ -327,7 +326,7 @@ disk_revamped_card_row() {
 }
 
 disk_revamped_card_value() {
-  disk_revamped_value "$2"
+  disk_revamped_value "$2" || return
   disk_revamped_card_row "$1" "${DISK_REVAMPED_OUT}"
 }
 
@@ -336,7 +335,6 @@ disk_revamped_card_size() {
 }
 
 disk_revamped_card_trim() {
-  # shellcheck disable=SC2154
   printf '%s\n' "$1" | LC_ALL=C awk -v size="$2" -v reserve="${DISK_REVAMPED_CARD_ROOM}" '
     BEGIN {
       split(size, dims, " ")
@@ -363,7 +361,7 @@ disk_revamped_card_disks() {
   revamped_publish_replace "${DISK_REVAMPED_SEP}" "
 " "${DISK_REVAMPED_S_all}"
   disk_revamped_card_size
-  disk_revamped_card_disks_rows=$(disk_revamped_card_trim "${revamped_publish_replace_out}" "${DISK_REVAMPED_SIZE}")
+  disk_revamped_card_disks_rows=$(disk_revamped_card_trim "${revamped_publish_replace_out}" "${DISK_REVAMPED_SIZE}") || return
   DISK_REVAMPED_CARD="${DISK_REVAMPED_CARD}${disk_revamped_card_disks_rows}
 "
 }
@@ -371,68 +369,66 @@ disk_revamped_card_disks() {
 disk_revamped_card_rows() {
   DISK_REVAMPED_CARD=""
   disk_revamped_card_row Mount "${DISK_REVAMPED_S_mount}"
-  disk_revamped_card_value Usage percentage
-  disk_revamped_card_value Used used
-  disk_revamped_card_value Free free
-  disk_revamped_card_value Total total
-  disk_revamped_card_value Inodes inodes
-  disk_revamped_card_value Read read
-  disk_revamped_card_value Write write
-  disk_revamped_card_value Purgeable purgeable
-  disk_revamped_card_value "Fill rate" fill_rate
-  disk_revamped_card_value "Full in" full_eta
-  disk_revamped_card_value History graph
+  disk_revamped_card_value Usage percentage || return
+  disk_revamped_card_value Used used || return
+  disk_revamped_card_value Free free || return
+  disk_revamped_card_value Total total || return
+  disk_revamped_card_value Inodes inodes || return
+  disk_revamped_card_value Read read || return
+  disk_revamped_card_value Write write || return
+  disk_revamped_card_value Purgeable purgeable || return
+  disk_revamped_card_value "Fill rate" fill_rate || return
+  disk_revamped_card_value "Full in" full_eta || return
+  disk_revamped_card_value History graph || return
   disk_revamped_card_disks
 }
 
 disk_revamped_card() {
-  disk_revamped_read_all all
-  disk_revamped_card_rows
+  disk_revamped_read_all all || return
+  disk_revamped_card_rows || return
   disk_revamped_card_closing=$(disk_revamped_closing Read)
   if revamped_ui_out; then
-    printf 'Figure\tValue\n%s' "${DISK_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${disk_revamped_card_closing}"
+    printf 'Figure\tValue\n%s' "${DISK_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${disk_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${DISK_REVAMPED_CARD}" | awk -F '\t' 'NF { printf "%-18s %s\n", $1, $2 }'
+  printf '%s' "${DISK_REVAMPED_CARD}" | awk -F '\t' 'NF { printf "%-18s %s\n", $1, $2 }' || return
   printf '%s\n' "${disk_revamped_card_closing}"
 }
 
 disk_revamped_scan_command() {
-  disk_revamped_eat_scan
+  disk_revamped_eat_scan || return
   if [ -z "${DISK_REVAMPED_SCAN}" ]; then
     printf 'Nothing to list under %s.\n' "${DISK_REVAMPED_TARGET}"
     return 0
   fi
   revamped_publish_replace "${DISK_REVAMPED_SEP}" "
 " "${DISK_REVAMPED_SCAN}"
-  disk_revamped_scan_command_count=$(printf '%s\n' "${revamped_publish_replace_out}" | awk 'END { print NR }')
+  disk_revamped_scan_command_count=$(printf '%s\n' "${revamped_publish_replace_out}" | awk 'END { print NR }') || return
   disk_revamped_scan_command_done="Listed. ${disk_revamped_scan_command_count} largest items under ${DISK_REVAMPED_TARGET}."
   if revamped_ui_out; then
-    printf '%s\n' "${revamped_publish_replace_out}" | awk 'BEGIN { print "Size\tItem" } { size = $1; sub(/^[^ ]+ /, ""); printf "%s\t%s\n", size, $0 }' | revamped_ui_table
-    revamped_ui_done "${disk_revamped_scan_command_done}"
+    printf '%s\n' "${revamped_publish_replace_out}" | awk 'BEGIN { print "Size\tItem" } { size = $1; sub(/^[^ ]+ /, ""); printf "%s\t%s\n", size, $0 }' | revamped_ui_table || return
+    revamped_ui_done "${disk_revamped_scan_command_done}" || return
     return 0
   fi
-  printf '%s\n' "${revamped_publish_replace_out}" | awk '{ size = $1; sub(/^[^ ]+ /, ""); printf "%-8s %s\n", size, $0 }'
+  printf '%s\n' "${revamped_publish_replace_out}" | awk '{ size = $1; sub(/^[^ ]+ /, ""); printf "%-8s %s\n", size, $0 }' || return
   printf '%s\n' "${disk_revamped_scan_command_done}"
 }
 
 disk_revamped_status_command() {
-  [ -n "${1:-}" ] || disk_revamped_usage "no placeholder given"
+  [ -n "${1:-}" ] || disk_revamped_usage "no placeholder given" || return
   disk_revamped_status "$1"
 }
 
 disk_revamped_daemon_command() {
-  set +e
   disk_revamped_daemon
   disk_revamped_daemon_command_ended=$?
-  set -e
   [ "${disk_revamped_daemon_command_ended}" -ne 0 ] || exec "${disk_revamped_self}" daemon
 }
 
 disk_revamped_start_menu() {
-  revamped_cli_require_terminal
-  disk_revamped_start_menu_choice=$(revamped_cli_menu "Show the disk now" "Find the largest items" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  disk_revamped_start_menu_choice=$(revamped_cli_menu "Show the disk now" "Find the largest items" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${disk_revamped_start_menu_choice}" in
   "Show the disk now") disk_revamped_card ;;
   "Find the largest items") disk_revamped_scan_command ;;
@@ -459,38 +455,38 @@ disk_revamped_dispatch() {
 
 disk_revamped_known() {
   [ "$1" != --theme ] || return 0
-  disk_revamped_known_name=$(disk_revamped_setting_name "$1")
+  disk_revamped_known_name=$(disk_revamped_setting_name "$1") || return
   [ -n "${disk_revamped_known_name}" ] || disk_revamped_usage "unknown option '$1'"
 }
 
 disk_revamped_set() {
-  disk_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  disk_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "DISK_REVAMPED_${disk_revamped_set_upper}=$2"
 }
 
 disk_revamped_option() {
-  disk_revamped_option_name=$(disk_revamped_setting_name "$1")
-  [ -n "${disk_revamped_option_name}" ] || disk_revamped_usage "unknown option '$1'"
+  disk_revamped_option_name=$(disk_revamped_setting_name "$1") || return
+  [ -n "${disk_revamped_option_name}" ] || disk_revamped_usage "unknown option '$1'" || return
   disk_revamped_set "${disk_revamped_option_name}" "$2"
 }
 
 disk_revamped_check_numbers() {
-  disk_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^DISK_REVAMPED_(INTERVAL|DETAIL_INTERVAL|EAT_INTERVAL|EAT_COUNT|HISTORY_LENGTH|MEDIUM_THRESH|HIGH_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "DISK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 15)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  disk_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^DISK_REVAMPED_(INTERVAL|DETAIL_INTERVAL|EAT_INTERVAL|EAT_COUNT|HISTORY_LENGTH|MEDIUM_THRESH|HIGH_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "DISK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 15)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${disk_revamped_check_numbers_bad}" ] || disk_revamped_bad "--${disk_revamped_check_numbers_bad%%=*} must be a whole number, got: ${disk_revamped_check_numbers_bad#*=}"
 }
 
 disk_revamped_check_choices() {
   case "${DISK_REVAMPED_ICONS-ascii}" in
   ascii | nerd) : ;;
-  *) disk_revamped_bad "--icons must be ascii or nerd, got: ${DISK_REVAMPED_ICONS}" ;;
+  *) disk_revamped_bad "--icons must be ascii or nerd, got: ${DISK_REVAMPED_ICONS}" || return ;;
   esac
   case "${DISK_REVAMPED_FIXED_WIDTH-off}" in
   on | off) : ;;
-  *) disk_revamped_bad "--fixed-width must be on or off, got: ${DISK_REVAMPED_FIXED_WIDTH}" ;;
+  *) disk_revamped_bad "--fixed-width must be on or off, got: ${DISK_REVAMPED_FIXED_WIDTH}" || return ;;
   esac
   case "${DISK_REVAMPED_NOTIFY-0}" in
   0 | 1) : ;;
-  *) disk_revamped_bad "--notify must be 0 or 1, got: ${DISK_REVAMPED_NOTIFY}" ;;
+  *) disk_revamped_bad "--notify must be 0 or 1, got: ${DISK_REVAMPED_NOTIFY}" || return ;;
   esac
   case "${DISK_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
@@ -499,7 +495,7 @@ disk_revamped_check_choices() {
 }
 
 disk_revamped_check() {
-  disk_revamped_check_numbers
+  disk_revamped_check_numbers || return
   disk_revamped_check_choices
 }
 
@@ -515,30 +511,30 @@ disk_revamped_main() {
     0:--json) disk_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${disk_revamped_arg}" ;;
     0:--theme=*) disk_revamped_theme="${disk_revamped_arg#--theme=}" ;;
-    0:--*=*) disk_revamped_option "${disk_revamped_arg%%=*}" "${disk_revamped_arg#*=}" ;;
+    0:--*=*) disk_revamped_option "${disk_revamped_arg%%=*}" "${disk_revamped_arg#*=}" || return ;;
     0:--*)
-      disk_revamped_known "${disk_revamped_arg}"
-      [ "${disk_revamped_left}" -gt 0 ] || disk_revamped_usage "option '${disk_revamped_arg}' needs a value"
+      disk_revamped_known "${disk_revamped_arg}" || return
+      [ "${disk_revamped_left}" -gt 0 ] || disk_revamped_usage "option '${disk_revamped_arg}' needs a value" || return
       if [ "${disk_revamped_arg}" = --theme ]; then
         disk_revamped_theme="$1"
       else
-        disk_revamped_option "${disk_revamped_arg}" "$1"
+        disk_revamped_option "${disk_revamped_arg}" "$1" || return
       fi
       shift
       disk_revamped_left=$((disk_revamped_left - 1))
       ;;
-    0:-?*) disk_revamped_usage "unknown option '${disk_revamped_arg}'" ;;
+    0:-?*) disk_revamped_usage "unknown option '${disk_revamped_arg}'" || return ;;
     *) set -- "$@" "${disk_revamped_arg}" ;;
     esac
   done
-  disk_revamped_check
+  disk_revamped_check || return
   disk_revamped_run "${disk_revamped_theme}" "$@"
 }
 
 disk_revamped_run() {
   disk_revamped_run_theme="$1"
   shift
-  [ -z "${disk_revamped_json}" ] || [ "${1:-}" = list ] || disk_revamped_usage "option '--json' works only with list"
+  [ -z "${disk_revamped_json}" ] || [ "${1:-}" = list ] || disk_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) disk_revamped_apply ;;
   status) disk_revamped_status_command "${2:-}" ;;
@@ -546,8 +542,8 @@ disk_revamped_run() {
   eat) disk_revamped_eat ;;
   daemon) disk_revamped_daemon_command ;;
   *)
-    disk_revamped_interface
-    revamped_cli_start "${disk_revamped_run_theme}"
+    disk_revamped_interface || return
+    revamped_cli_start "${disk_revamped_run_theme}" || return
     disk_revamped_dispatch "$@"
     ;;
   esac

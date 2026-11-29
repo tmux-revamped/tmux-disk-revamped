@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -63,15 +62,15 @@ disk() {
 "-h") printf "Filesystem Size Used Avail Use%% Mounted on\n/dev/sda1 100G 55G 45G 55%% /\n/dev/sdb1 1.0T 300G 700G 30%% /data\n" ;;
 *) exit 1 ;;
 esac'
-  stand_in uname 'case "${1:-}" in
--s) printf "Linux\n" ;;
-*) exec /usr/bin/uname "$@" ;;
-esac'
+  stand_in uname "case \"\${1:-}\" in
+-s) printf \"Linux\\n\" ;;
+*) exec /usr/bin/uname \"\$@\" ;;
+esac"
   export REVAMPED_TEST_DF="${STUBS}/df"
 }
 
 without_tools() {
-  local farm="${BATS_TEST_TMPDIR}/farm" folder name
+  local farm="${BATS_TEST_TMPDIR:?}/farm" folder name
   mkdir -p "${farm}"
   local IFS=:
   for folder in ${PATH}; do

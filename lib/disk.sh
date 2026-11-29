@@ -3,19 +3,19 @@
 [ -n "${DISK_REVAMPED_DISK_LOADED:-}" ] && return 0
 DISK_REVAMPED_DISK_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
-# shellcheck source=SCRIPTDIR/notify.sh
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
 . "${REVAMPED_LIB}/notify.sh"
 
 disk_revamped_format() {
@@ -23,26 +23,18 @@ disk_revamped_format() {
 }
 
 disk_revamped_resolve() {
-  env | DISK_REVAMPED_ROWS="${DISK_REVAMPED_SETTINGS}" DISK_REVAMPED_VALUES="$1" awk -v live="${DISK_REVAMPED_LIVE}" '
+  disk_revamped_resolve_rows="${DISK_REVAMPED_SETTINGS}" disk_revamped_resolve_values="$1" awk -v live="${DISK_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["DISK_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["DISK_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["disk_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["disk_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["DISK_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "DISK_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -51,17 +43,16 @@ disk_revamped_resolve() {
 }
 
 disk_revamped_setting_rows() {
-  disk_revamped_setting_rows_format=$(disk_revamped_format)
-  disk_revamped_setting_rows_live=$(tmux display-message -p "${disk_revamped_setting_rows_format}" 2>/dev/null) || disk_revamped_setting_rows_live=""
+  disk_revamped_setting_rows_format=$(disk_revamped_format) || return
+  disk_revamped_setting_rows_live=$(revamped_tmux_fields "${disk_revamped_setting_rows_format}") || return
   disk_revamped_resolve "${disk_revamped_setting_rows_live}"
 }
 
 disk_revamped_load() {
-  disk_revamped_load_values=$(disk_revamped_setting_rows)
+  disk_revamped_load_values=$(disk_revamped_setting_rows) || return
   while IFS='	' read -r disk_revamped_load_name disk_revamped_load_value; do
-    IFS= read -r "DISK_REVAMPED_S_${disk_revamped_load_name}" <<EOF
-${disk_revamped_load_value}
-EOF
+    revamped_tmux_decode "${disk_revamped_load_value}" || return
+    eval "DISK_REVAMPED_S_${disk_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${disk_revamped_load_values}
 EOF
@@ -173,7 +164,7 @@ disk_revamped_bindings() {
 }
 
 disk_revamped_setting_name() {
-  disk_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  disk_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${DISK_REVAMPED_NAMES} " in
   *" ${disk_revamped_setting_name_raw} "*) printf '%s\n' "${disk_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -197,7 +188,7 @@ disk_revamped_job_quote() {
 }
 
 disk_revamped_carried() {
-  disk_revamped_carried_set=$(env | sed -n 's/^DISK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  disk_revamped_carried_set=$(env | sed -n 's/^DISK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${disk_revamped_carried_set}" ] || return 0
   printf '%s\n' "${disk_revamped_carried_set}" | DISK_REVAMPED_WANTED="${DISK_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["DISK_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -220,13 +211,13 @@ disk_revamped_carried() {
 
 disk_revamped_tools() {
   disk_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/disk-revamped"
-  DISK_REVAMPED_TOOL=$(disk_revamped_literal "${disk_revamped_tools_path}")
-  DISK_REVAMPED_JOB=$(disk_revamped_job_quote "${disk_revamped_tools_path}")
-  disk_revamped_tools_rows=$(disk_revamped_carried)
+  DISK_REVAMPED_TOOL=$(disk_revamped_literal "${disk_revamped_tools_path}") || return
+  DISK_REVAMPED_JOB=$(disk_revamped_job_quote "${disk_revamped_tools_path}") || return
+  disk_revamped_tools_rows=$(disk_revamped_carried) || return
   while IFS='	' read -r disk_revamped_tools_flag disk_revamped_tools_value; do
     [ -n "${disk_revamped_tools_flag}" ] || continue
-    DISK_REVAMPED_TOOL="${DISK_REVAMPED_TOOL} --${disk_revamped_tools_flag} $(disk_revamped_literal "${disk_revamped_tools_value}")"
-    DISK_REVAMPED_JOB="${DISK_REVAMPED_JOB} --${disk_revamped_tools_flag} $(disk_revamped_job_quote "${disk_revamped_tools_value}")"
+    DISK_REVAMPED_TOOL="${DISK_REVAMPED_TOOL} --${disk_revamped_tools_flag} $(disk_revamped_literal "${disk_revamped_tools_value}")" || return
+    DISK_REVAMPED_JOB="${DISK_REVAMPED_JOB} --${disk_revamped_tools_flag} $(disk_revamped_job_quote "${disk_revamped_tools_value}")" || return
   done <<EOF
 ${disk_revamped_tools_rows}
 EOF
@@ -362,13 +353,17 @@ disk_revamped_pad() {
 }
 
 disk_revamped_label() {
+  if [ "${DISK_REVAMPED_LABEL}" = off ]; then
+    DISK_REVAMPED_LABEL=""
+    return 0
+  fi
   [ -z "${DISK_REVAMPED_LABEL}" ] || return 0
   [ "${DISK_REVAMPED_S_icons}" = nerd ] || return 0
   DISK_REVAMPED_LABEL=$(printf '%b' "${DISK_REVAMPED_GLYPH}")
 }
 
 disk_revamped_output() {
-  disk_revamped_value "$1"
+  disk_revamped_value "$1" || return
   [ -n "${DISK_REVAMPED_OUT}" ] || return 0
   case " ${DISK_REVAMPED_LABELLED} " in
   *" $1 "*) disk_revamped_own "$1" ;;
@@ -380,7 +375,7 @@ disk_revamped_output() {
 }
 
 disk_revamped_show() {
-  disk_revamped_output "$1"
+  disk_revamped_output "$1" || return
   [ -z "${DISK_REVAMPED_OUT}" ] || printf '%s\n' "${DISK_REVAMPED_OUT}"
 }
 
@@ -435,35 +430,35 @@ disk_revamped_plan_status() {
     disk_revamped_plan_status_now=$(tmux show-option -gqv "${disk_revamped_plan_status_option}" 2>/dev/null) || disk_revamped_plan_status_now=""
     disk_revamped_plan_status_all="${disk_revamped_plan_status_all} ${disk_revamped_plan_status_now}"
     case "${disk_revamped_plan_status_now}" in
-    *"#{disk_"*"}"*) disk_revamped_plan_status_new=$(disk_revamped_replaced "${disk_revamped_plan_status_now}") ;;
+    *"#{disk_"*"}"*) disk_revamped_plan_status_new=$(disk_revamped_replaced "${disk_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${disk_revamped_plan_status_new}" != "${disk_revamped_plan_status_now}" ] || continue
     disk_revamped_emit set-option -gq "${disk_revamped_plan_status_option}" "${disk_revamped_plan_status_new}"
   done
-  disk_revamped_plan_status_used=$(disk_revamped_used "${disk_revamped_plan_status_all}")
+  disk_revamped_plan_status_used=$(disk_revamped_used "${disk_revamped_plan_status_all}") || return
   [ "${disk_revamped_plan_status_used}" = "${DISK_REVAMPED_S_published}" ] || disk_revamped_emit set-option -gq @disk_revamped_published "${disk_revamped_plan_status_used}"
   DISK_REVAMPED_S_published="${disk_revamped_plan_status_used}"
 }
 
 disk_revamped_plan() {
-  disk_revamped_load
-  disk_revamped_version
+  disk_revamped_load || return
+  disk_revamped_version || return
   DISK_REVAMPED_NOTES=0
   ! disk_revamped_version_ge "${DISK_REVAMPED_TMUX}" "${DISK_REVAMPED_NOTES_SINCE}" || DISK_REVAMPED_NOTES=1
-  disk_revamped_tools
-  DISK_REVAMPED_KEYS=$(disk_revamped_held)
+  disk_revamped_tools || return
+  DISK_REVAMPED_KEYS=$(disk_revamped_held) || return
   DISK_REVAMPED_PLAN="" DISK_REVAMPED_SKIPPED=""
   disk_revamped_plan_keys
   disk_revamped_plan_status
 }
 
 disk_revamped_apply() {
-  disk_revamped_plan
+  disk_revamped_plan || return
   disk_revamped_apply_status=0
   disk_revamped_deliver || disk_revamped_apply_status=1
   if [ "${DISK_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/disk-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/disk-revamped" || return
   else
     tmux set-option -gqu @disk_revamped_ticker_pid 2>/dev/null || :
   fi
@@ -665,7 +660,7 @@ disk_revamped_measure() {
   disk_revamped_measure_rows=$(printf '%s\n' "${DISK_REVAMPED_RAW}" | disk_revamped_figures "${DISK_REVAMPED_NUMBER}" "${disk_revamped_measure_mac}" "${disk_revamped_measure_fill}") || disk_revamped_measure_rows=""
   while IFS='	' read -r disk_revamped_measure_name disk_revamped_measure_value; do
     [ -n "${disk_revamped_measure_name}" ] || continue
-    IFS= read -r "DISK_REVAMPED_F_${disk_revamped_measure_name}" <<EOF
+    IFS= read -r "DISK_REVAMPED_F_${disk_revamped_measure_name}" <<EOF || return
 ${disk_revamped_measure_value}
 EOF
   done <<EOF
@@ -674,36 +669,36 @@ EOF
 }
 
 disk_revamped_keep() {
-  disk_revamped_store percent "${DISK_REVAMPED_F_percent}"
-  disk_revamped_store used "${DISK_REVAMPED_F_used}"
-  disk_revamped_store total "${DISK_REVAMPED_F_total}"
-  disk_revamped_store free "${DISK_REVAMPED_F_free}"
-  disk_revamped_store history "${DISK_REVAMPED_F_history}"
-  disk_revamped_store percent_ts "${DISK_REVAMPED_NOW}"
+  disk_revamped_store percent "${DISK_REVAMPED_F_percent}" || return
+  disk_revamped_store used "${DISK_REVAMPED_F_used}" || return
+  disk_revamped_store total "${DISK_REVAMPED_F_total}" || return
+  disk_revamped_store free "${DISK_REVAMPED_F_free}" || return
+  disk_revamped_store history "${DISK_REVAMPED_F_history}" || return
+  disk_revamped_store percent_ts "${DISK_REVAMPED_NOW}" || return
   if disk_revamped_kept inodes; then
-    disk_revamped_store inodes "${DISK_REVAMPED_F_inodes}"
+    disk_revamped_store inodes "${DISK_REVAMPED_F_inodes}" || return
   fi
   if disk_revamped_kept purgeable; then
-    disk_revamped_store purgeable "${DISK_REVAMPED_F_purgeable}"
+    disk_revamped_store purgeable "${DISK_REVAMPED_F_purgeable}" || return
   fi
   if disk_revamped_kept io; then
-    disk_revamped_store read "${DISK_REVAMPED_F_read}"
-    disk_revamped_store write "${DISK_REVAMPED_F_write}"
-    disk_revamped_store rd_raw "${DISK_REVAMPED_F_rd_raw}"
-    disk_revamped_store wr_raw "${DISK_REVAMPED_F_wr_raw}"
-    disk_revamped_store io_ts "${DISK_REVAMPED_F_io_ts}"
+    disk_revamped_store read "${DISK_REVAMPED_F_read}" || return
+    disk_revamped_store write "${DISK_REVAMPED_F_write}" || return
+    disk_revamped_store rd_raw "${DISK_REVAMPED_F_rd_raw}" || return
+    disk_revamped_store wr_raw "${DISK_REVAMPED_F_wr_raw}" || return
+    disk_revamped_store io_ts "${DISK_REVAMPED_F_io_ts}" || return
   fi
   if disk_revamped_kept all; then
-    disk_revamped_store all "${DISK_REVAMPED_F_all}"
-    disk_revamped_store all_ts "${DISK_REVAMPED_NOW}"
+    disk_revamped_store all "${DISK_REVAMPED_F_all}" || return
+    disk_revamped_store all_ts "${DISK_REVAMPED_NOW}" || return
   fi
   if disk_revamped_kept mounts; then
-    disk_revamped_store mounts_list "${DISK_REVAMPED_F_mounts_list}"
+    disk_revamped_store mounts_list "${DISK_REVAMPED_F_mounts_list}" || return
   fi
   if disk_revamped_kept fill; then
-    disk_revamped_store fill_rate "${DISK_REVAMPED_F_fill_rate}"
-    disk_revamped_store full_eta "${DISK_REVAMPED_F_full_eta}"
-    disk_revamped_store used_raw "${DISK_REVAMPED_F_used_raw}"
+    disk_revamped_store fill_rate "${DISK_REVAMPED_F_fill_rate}" || return
+    disk_revamped_store full_eta "${DISK_REVAMPED_F_full_eta}" || return
+    disk_revamped_store used_raw "${DISK_REVAMPED_F_used_raw}" || return
     disk_revamped_store fill_ts "${DISK_REVAMPED_F_fill_ts}"
   fi
 }
@@ -715,7 +710,7 @@ disk_revamped_alert() {
   if [ "${DISK_REVAMPED_F_percent}" -ge "${DISK_REVAMPED_S_high_thresh}" ]; then
     [ "${DISK_REVAMPED_S_notified}" != 1 ] || return 0
     revamped_notify_send "Disk almost full" "Usage at ${DISK_REVAMPED_F_percent}% on ${DISK_REVAMPED_S_mount}"
-    disk_revamped_store notified 1
+    disk_revamped_store notified 1 || return
     return 0
   fi
   [ "${DISK_REVAMPED_S_notified}" != 1 ] || disk_revamped_store notified 0
@@ -726,15 +721,15 @@ disk_revamped_sample() {
   DISK_REVAMPED_DETAIL="${DISK_REVAMPED_NUMBER}"
   DISK_REVAMPED_RAW="" DISK_REVAMPED_DUE=""
   disk_revamped_gather
-  disk_revamped_measure
-  disk_revamped_keep
+  disk_revamped_measure || return
+  disk_revamped_keep || return
   disk_revamped_alert
 }
 
 disk_revamped_refresh() {
   DISK_REVAMPED_PLAN=""
   disk_revamped_now
-  disk_revamped_sample
+  disk_revamped_sample || return
   DISK_REVAMPED_STORED=1
   disk_revamped_send || DISK_REVAMPED_STORED=0
 }
@@ -742,8 +737,7 @@ disk_revamped_refresh() {
 disk_revamped_value_shaped() {
   DISK_REVAMPED_OUT=""
   [ -n "$2" ] || return 0
-  # shellcheck disable=SC2059
-  DISK_REVAMPED_OUT=$(printf "$1" "$2")
+  DISK_REVAMPED_OUT=$(revamped_publish_format "$1" "$2")
 }
 
 disk_revamped_value_tiered() {
@@ -758,7 +752,7 @@ disk_revamped_value_size() {
   DISK_REVAMPED_OUT=""
   [ -n "$1" ] || return 0
   if revamped_cache_is_number "$1" && [ "$1" -ge 1024 ]; then
-    DISK_REVAMPED_OUT=$(LC_ALL=C awk -v gigabytes="$1" 'BEGIN { printf "%.1fT", gigabytes / 1024 }')
+    DISK_REVAMPED_OUT=$(LC_ALL=C awk -v gigabytes="$1" 'BEGIN { printf "%.1fT", gigabytes / 1024 }') || return
     return 0
   fi
   disk_revamped_value_shaped "${DISK_REVAMPED_S_size_format}" "$1"
@@ -845,7 +839,7 @@ disk_revamped_own() {
 }
 
 disk_revamped_status() {
-  disk_revamped_load
+  disk_revamped_load || return
   disk_revamped_now
   disk_revamped_limit
   DISK_REVAMPED_WANT="${DISK_REVAMPED_S_published} $1"
@@ -925,7 +919,7 @@ disk_revamped_eat_fresh() {
 }
 
 disk_revamped_eat_scan() {
-  disk_revamped_load
+  disk_revamped_load || return
   disk_revamped_now
   disk_revamped_eat_target
   if disk_revamped_eat_fresh; then
@@ -935,8 +929,8 @@ disk_revamped_eat_scan() {
   printf 'Scanning %s ...\n' "${DISK_REVAMPED_TARGET}" >&2
   disk_revamped_eat_read
   DISK_REVAMPED_PLAN=""
-  disk_revamped_store eat "${DISK_REVAMPED_SCAN}"
-  disk_revamped_store eat_ts "${DISK_REVAMPED_NOW}"
+  disk_revamped_store eat "${DISK_REVAMPED_SCAN}" || return
+  disk_revamped_store eat_ts "${DISK_REVAMPED_NOW}" || return
   disk_revamped_send || :
 }
 
@@ -946,14 +940,14 @@ disk_revamped_popup_check() {
 }
 
 disk_revamped_popup_open() {
-  disk_revamped_load
-  disk_revamped_version
+  disk_revamped_load || return
+  disk_revamped_version || return
   disk_revamped_popup_check
   if [ "${DISK_REVAMPED_POPUP_OK}" != 1 ]; then
     tmux display-message "disk-revamped: tmux 3.2+ is required for the disk popups" 2>/dev/null || :
     return 0
   fi
-  disk_revamped_tools
+  disk_revamped_tools || return
   tmux display-popup -E -w 80% -h 80% "${DISK_REVAMPED_TOOL} $1; read -r disk_revamped_wait" 2>/dev/null || :
 }
 

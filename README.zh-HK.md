@@ -127,7 +127,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 
 ### 標籤和寬度
 
-`@disk_revamped_<metric>_label` 在某個指標的值不為空時，在它之前列印圖示或文字。把 `@disk_revamped_icons` 設為 `nerd`，會給下面每個指標加上 Nerd Font 圖示。指標自己的標籤優先於整套圖示，留空的標籤表示預設值，所以圖示仍然保留。預設的 `ascii` 不加標籤。指標有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在指令選項中用連字號書寫，例如 `--fill-rate-label`。
+`@disk_revamped_<metric>_label` 在某個指標的值不為空時，在它之前列印圖示或文字。把 `@disk_revamped_icons` 設為 `nerd`，會給下面每個指標加上 Nerd Font 圖示。指標自己的標籤優先於整套圖示，留空的標籤表示預設值，所以圖示仍然保留。把標籤設為 `off`，就既不顯示標籤也不顯示圖示。預設的 `ascii` 不加標籤。指標有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在指令選項中用連字號書寫，例如 `--fill-rate-label`。
 
 | 指標 | `nerd` 圖示 |
 |:----|:----------|

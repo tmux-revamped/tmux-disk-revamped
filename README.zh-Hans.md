@@ -127,7 +127,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 
 ### 标签和宽度
 
-`@disk_revamped_<metric>_label` 在某个指标的值不为空时，在它之前打印图标或文字。把 `@disk_revamped_icons` 设为 `nerd`，会给下面每个指标加上 Nerd Font 图标。指标自己的标签优先于整套图标，留空的标签表示默认值，所以图标仍然保留。默认的 `ascii` 不加标签。指标有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在命令选项中用连字符书写，例如 `--fill-rate-label`。
+`@disk_revamped_<metric>_label` 在某个指标的值不为空时，在它之前打印图标或文字。把 `@disk_revamped_icons` 设为 `nerd`，会给下面每个指标加上 Nerd Font 图标。指标自己的标签优先于整套图标，留空的标签表示默认值，所以图标仍然保留。把标签设为 `off`，就既不显示标签也不显示图标。默认的 `ascii` 不加标签。指标有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在命令选项中用连字符书写，例如 `--fill-rate-label`。
 
 | 指标 | `nerd` 图标 |
 |:----|:----------|

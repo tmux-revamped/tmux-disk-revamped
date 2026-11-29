@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/disk_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/disk_helpers.bash"
@@ -15,16 +14,16 @@ everything() {
 folder() {
   mkdir -p "${BATS_TEST_TMPDIR}/tree/big" "${BATS_TEST_TMPDIR}/tree/mid" "${BATS_TEST_TMPDIR}/tree/.hidden" "${BATS_TEST_TMPDIR}/tree/..odd"
   : >"${BATS_TEST_TMPDIR}/tree/small"
-  quiet du 'printf "du %s\n" "$*" >>"'"${FAKE}"'/asked"
+  quiet du 'printf "du %s\n" "$*" >>"'"${FAKE}/asked\"
 shift 2
-for item in "$@"; do
-  case "${item##*/}" in
-  big) printf "3145728\t%s\n" "${item}" ;;
-  mid) printf "5120\t%s\n" "${item}" ;;
-  .hidden) printf "9999\t%s\n" "${item}" ;;
-  *) printf "12\t%s\n" "${item}" ;;
+for item in \"\$@\"; do
+  case \"\${item##*/}\" in
+  big) printf \"3145728\\t%s\\n\" \"\${item}\" ;;
+  mid) printf \"5120\\t%s\\n\" \"\${item}\" ;;
+  .hidden) printf \"9999\\t%s\\n\" \"\${item}\" ;;
+  *) printf \"12\\t%s\\n\" \"\${item}\" ;;
   esac
-done'
+done"
 }
 
 @test "commands - status without a name is a usage error" {
@@ -173,10 +172,10 @@ done'
 @test "commands - where gum draws the card is a table and a closing sentence" {
   # Arrange
   everything
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool card
+  REVAMPED_TEST_GUM="${gum}" tool card
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -258,10 +257,10 @@ done'
   # Arrange
   folder
   option eat_path "${BATS_TEST_TMPDIR}/tree"
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool scan
+  REVAMPED_TEST_GUM="${gum}" tool scan
 
   # Assert
   [[ "${output}" == *"Size"*"Item"* ]]

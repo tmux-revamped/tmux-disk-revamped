@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/disk_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/disk_helpers.bash"
@@ -451,7 +450,7 @@ none 0 0 0 - /'
 
 @test "readers - crossing the high threshold sends one notification, and falling below it rearms it" {
   # Arrange
-  quiet notify-send 'printf "%s|%s\n" "$2" "$3" >>"'"${FAKE}"'/notified"'
+  quiet notify-send "printf \"%s|%s\\n\" \"\$2\" \"\$3\" >>\"""${FAKE}"'/notified"'
   df_usage 100 95 5 95
   option notify 1
   option high_thresh 90

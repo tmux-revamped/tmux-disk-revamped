@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/disk_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/disk_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@disk_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@disk_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@disk_revamped_ticker_pid	\" \"""${FAKE}/vars\" || :)
+printf \"%s\\n@disk_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -81,7 +80,7 @@ settled() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-d     display-message mine\n' >"${FAKE}/keys"
-  planned 'disk_revamped_plan; printf "[%s]\n" "${DISK_REVAMPED_SKIPPED}"; '
+  planned "disk_revamped_plan; printf \"[%s]\\n\" \"\${DISK_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-d]" ]]
   printf 'bind-key -r -T prefix M-d     run-shell "/old/bin/disk-revamped popup"\n' >"${FAKE}/keys"
 
@@ -340,7 +339,7 @@ settled() {
   cp -R "${REVAMPED_TESTS_DIR}/../lib/." "${dir}/lib/"
 
   # Act
-  run env DISK_REVAMPED_MOUNT=/home sh -c '[ -n "${ZSH_VERSION:-}" ] && emulate sh; REVAMPED_LIB="$1"; . "${REVAMPED_LIB}/disk.sh"; disk_revamped_popup' sh "${dir}/lib"
+  run env DISK_REVAMPED_MOUNT=/home sh -c "[ -n \"\${ZSH_VERSION:-}\" ] && emulate sh; REVAMPED_LIB=\"\$1\"; . \"\${REVAMPED_LIB}/disk.sh\"; disk_revamped_popup" sh "${dir}/lib"
 
   # Assert
   [[ "${status}" -eq 0 ]]
