@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v4.0.0...v4.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([bb72013](https://github.com/tmux-revamped/tmux-disk-revamped/commit/bb7201353d37e47c6a196635db06174ccaaa2422))
+
 # [4.0.0](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v3.0.0...v4.0.0) (2026-11-20)
 
 
