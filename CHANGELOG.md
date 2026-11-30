@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.2](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v4.0.1...v4.0.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep a multi-line status line whole ([143b9f4](https://github.com/tmux-revamped/tmux-disk-revamped/commit/143b9f4da96bdca44d4aa0cfb7375fb613a2a42d))
+
 ## [4.0.1](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v4.0.0...v4.0.1) (2026-11-29)
 
 
