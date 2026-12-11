@@ -9,7 +9,8 @@ case "${disk_revamped_self}" in
 esac
 disk_revamped_lib="$(cd "${disk_revamped_self%/*}/../lib" && pwd)" || exit 1
 
-for disk_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(DISK_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+disk_revamped_env=$(env) || exit 1
+for disk_revamped_inherited in $(printf '%s\n' "${disk_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(DISK_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${disk_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${disk_revamped_inherited}" ;;
@@ -407,7 +408,8 @@ disk_revamped_scan_command() {
   disk_revamped_scan_command_count=$(printf '%s\n' "${revamped_publish_replace_out}" | awk 'END { print NR }') || return
   disk_revamped_scan_command_done="Listed. ${disk_revamped_scan_command_count} largest items under ${DISK_REVAMPED_TARGET}."
   if revamped_ui_out; then
-    printf '%s\n' "${revamped_publish_replace_out}" | awk 'BEGIN { print "Size\tItem" } { size = $1; sub(/^[^ ]+ /, ""); printf "%s\t%s\n", size, $0 }' | revamped_ui_table || return
+    disk_revamped_scan_command_rows=$(printf '%s\n' "${revamped_publish_replace_out}" | awk 'BEGIN { print "Size\tItem" } { size = $1; sub(/^[^ ]+ /, ""); printf "%s\t%s\n", size, $0 }') || return
+    printf '%s\n' "${disk_revamped_scan_command_rows}" | revamped_ui_table || return
     revamped_ui_done "${disk_revamped_scan_command_done}" || return
     return 0
   fi
@@ -471,7 +473,8 @@ disk_revamped_option() {
 }
 
 disk_revamped_check_numbers() {
-  disk_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^DISK_REVAMPED_(INTERVAL|DETAIL_INTERVAL|EAT_INTERVAL|EAT_COUNT|HISTORY_LENGTH|MEDIUM_THRESH|HIGH_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "DISK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 15)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
+  disk_revamped_check_numbers_env=$(env) || disk_revamped_check_numbers_env=""
+  disk_revamped_check_numbers_bad=$(printf '%s\n' "${disk_revamped_check_numbers_env}" | awk -F '=' '$1 ~ /^DISK_REVAMPED_(INTERVAL|DETAIL_INTERVAL|EAT_INTERVAL|EAT_COUNT|HISTORY_LENGTH|MEDIUM_THRESH|HIGH_THRESH|[A-Z_]+_WIDTH)$/ && $1 != "DISK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 15)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${disk_revamped_check_numbers_bad}" ] || disk_revamped_bad "--${disk_revamped_check_numbers_bad%%=*} must be a whole number, got: ${disk_revamped_check_numbers_bad#*=}"
 }
 

@@ -191,7 +191,8 @@ disk_revamped_job_quote() {
 }
 
 disk_revamped_carried() {
-  disk_revamped_carried_set=$(env | sed -n 's/^DISK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  disk_revamped_carried_env=$(env) || disk_revamped_carried_env=""
+  disk_revamped_carried_set=$(printf '%s\n' "${disk_revamped_carried_env}" | sed -n 's/^DISK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${disk_revamped_carried_set}" ] || return 0
   printf '%s\n' "${disk_revamped_carried_set}" | DISK_REVAMPED_WANTED="${DISK_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["DISK_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -227,7 +228,8 @@ EOF
 }
 
 disk_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  disk_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || disk_revamped_held_keys=""
+  printf '%s' "${disk_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
@@ -911,7 +913,9 @@ disk_revamped_eat_read() {
   [ "$#" -gt 0 ] || return 0
   disk_revamped_number "${DISK_REVAMPED_S_eat_count}" "${DISK_REVAMPED_DEFAULT_EAT_COUNT}"
   [ "${DISK_REVAMPED_NUMBER}" -gt 0 ] || DISK_REVAMPED_NUMBER="${DISK_REVAMPED_DEFAULT_EAT_COUNT}"
-  DISK_REVAMPED_SCAN=$(du -xsk -- "$@" 2>/dev/null | sort -rn | disk_revamped_eat_rows "${DISK_REVAMPED_NUMBER}") || DISK_REVAMPED_SCAN=""
+  disk_revamped_eat_read_sizes=$(du -xsk -- "$@" 2>/dev/null) || disk_revamped_eat_read_sizes=""
+  disk_revamped_eat_read_sorted=$(printf '%s\n' "${disk_revamped_eat_read_sizes}" | sort -rn) || disk_revamped_eat_read_sorted=""
+  DISK_REVAMPED_SCAN=$(printf '%s\n' "${disk_revamped_eat_read_sorted}" | disk_revamped_eat_rows "${DISK_REVAMPED_NUMBER}") || DISK_REVAMPED_SCAN=""
 }
 
 disk_revamped_eat_fresh() {
