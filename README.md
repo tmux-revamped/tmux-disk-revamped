@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-disk-revamped</h1>
 
-# tmux-disk-revamped
+<div align="center">
 
 <strong>Disk usage for your tmux status bar, without ever blocking the status render.</strong>
 
@@ -42,7 +42,7 @@ $ disk-revamped status percentage
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popups |
 | gum | optional | the menu, tables and colours of `disk-revamped`; without it every command prints plain text |
 | `df`, `du`, `sort` | any | usage and the scan, built in on both platforms |
@@ -51,7 +51,7 @@ $ disk-revamped status percentage
 It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure comes from something the OS ships:
 
 | Value | Linux | macOS |
-|:------|:------|:------|
+| :------ | :------ | :------ |
 | Usage, used, total, free, fill rate | `df -Pk` | `/bin/df -Pk` |
 | Inodes | `df -i` | `/bin/df -i` |
 | Every disk | `df -h` | `/bin/df -h` |
@@ -95,7 +95,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin shows how full a disk is, with its used, free and total space, the inode usage, a graph of the recent readings, the fill rate and the time until full, and a list of every disk. The status line prints a value tmux already holds, and a background reading refreshes it.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{disk_percentage}` | used space, for example `55%` |
 | `#{disk_icon}` | the icon of the current usage tier |
 | `#{disk_fg_color}` | the foreground style of the usage tier |
@@ -130,7 +130,7 @@ The same example, with a few more options, is in [examples/status-right.tmux.con
 `@disk_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@disk_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. The default, `ascii`, adds no labels. The metrics are `percentage`, `used`, `total`, `free`, `read`, `write`, `inodes`, `purgeable`, `graph`, `fill_rate`, `full_eta`, `mounts` and `all`, written with dashes in a command option, such as `--fill-rate-label`.
 
 | Metric | `nerd` glyph |
-|:-------|:-------------|
+| :------- | :------------- |
 | `percentage` | U+F02CA |
 | `used` | U+F01BC |
 | `total` | U+F01BC |
@@ -161,7 +161,7 @@ set -g @disk_revamped_fixed_width 'on'
 The tier styles are empty by default, so `#{disk_fg_color}` and `#{disk_bg_color}` print nothing until you set them. These palettes map low to green, medium to yellow and high to red:
 
 | Theme | Low | Medium | High |
-|:------|:----|:-------|:-----|
+| :------ | :---- | :------- | :----- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ The tier styles are empty by default, so `#{disk_fg_color}` and `#{disk_bg_color
 Each value goes in a style, such as `set -g @disk_revamped_low_fg_color '#[fg=#a6e3a1]'`.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `disk-revamped apply` | Binds the popup keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `disk-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `disk-revamped status NAME` | Prints one placeholder, such as `percentage`, `used` or `graph`; the status line runs it |
@@ -196,7 +196,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Reading
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@disk_revamped_mount` | `/` | The mount the usage placeholders report; on macOS `/` is the sealed system volume, so set `/System/Volumes/Data` to see the space your files use |
 | `@disk_revamped_mounts` | empty | Mounts for `#{disk_mounts}`, space or comma separated; one that does not exist is left out |
 | `@disk_revamped_interval` | `30` | Seconds a reading stays fresh |
@@ -208,7 +208,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Tiers
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@disk_revamped_medium_thresh` | `70` | Usage percent at which the tier becomes medium |
 | `@disk_revamped_high_thresh` | `90` | Usage percent at which the tier becomes high, and at which a notification is sent |
 | `@disk_revamped_low_icon` | `▰▱▱` | Icon for the low tier |
@@ -224,11 +224,11 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Formats and labels
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@disk_revamped_percentage_format` | `%s%%` | printf format for the usage |
 | `@disk_revamped_size_format` | `%sG` | printf format for a size below 1024G; from 1024G a size is terabytes with one decimal |
 | `@disk_revamped_inodes_format` | `i%s%%` | printf format for `#{disk_inodes}` |
-| `@disk_revamped_separator` | `, ` | Text between disks in `#{disk_all}` and `#{disk_mounts}` |
+| `@disk_revamped_separator` | `,` | Text between disks in `#{disk_all}` and `#{disk_mounts}` |
 | `@disk_revamped_icons` | `ascii` | `nerd` labels every value with a Nerd Font glyph |
 | `@disk_revamped_<metric>_label` | empty | Text printed before one value, only when the value is not empty |
 | `@disk_revamped_fixed_width` | `off` | `on` pads each figure to its natural width, so a change from `9%` to `42%` does not shift the rest of the line |
@@ -237,7 +237,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Keys and the scan
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@disk_revamped_popup_key` | `M-d` | Prefix key that opens the detail popup. `off` binds nothing |
 | `@disk_revamped_eat_key` | empty | Prefix key that opens the largest items popup; empty or `off` binds nothing |
 | `@disk_revamped_eat_path` | the mount | Folder the scan lists |
@@ -249,7 +249,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@disk_revamped_published` | The metrics the status line uses, recorded at load so only those are read |
 | `@disk_revamped_history` | The recent readings behind `#{disk_graph}` |
 | `@disk_revamped_out_<metric>` | The rendered value of each metric in options mode |
@@ -260,7 +260,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-d` | Opens the card in a popup: the figures and every disk, cut to the popup. Enter closes it | Bound |
 | unbound | Opens the largest items popup. Enter closes it | `@disk_revamped_eat_key` |
 
@@ -380,19 +380,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `df`, `d
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -419,7 +419,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

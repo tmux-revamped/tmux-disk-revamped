@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-disk-revamped</h1>
 
-# tmux-disk-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示磁碟用量，絕不阻塞狀態列繪製。</strong>
 
@@ -42,7 +42,7 @@ $ disk-revamped status percentage
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | tmux | 3.2 或以上 | 家族的最低版本，以及彈窗 |
 | gum | 可選 | `disk-revamped` 的選單、表格和顏色；沒有它時所有指令輸出純文字 |
 | `df`、`du`、`sort` | 任意 | 用量和掃描，兩個平台都內建 |
@@ -51,7 +51,7 @@ $ disk-revamped status percentage
 它可以在使用 BSD、GNU、uutils 或 BusyBox 工具的 Linux 和 macOS 上執行。每個數值都來自系統內建的工具：
 
 | 數值 | Linux | macOS |
-|:----|:------|:------|
+| :---- | :------ | :------ |
 | 用量、已用、總量、可用、增長速度 | `df -Pk` | `/bin/df -Pk` |
 | inode | `df -i` | `/bin/df -i` |
 | 所有磁碟 | `df -h` | `/bin/df -h` |
@@ -95,7 +95,7 @@ run-shell ~/.tmux/plugins/tmux-disk-revamped/disk-revamped.tmux
 插件顯示磁碟用了多少，包括已用、可用和總空間、inode 用量、最近讀數的圖表、增長速度、寫滿所需時間以及所有磁碟的列表。狀態列列印 tmux 已持有的值，由背景讀取來更新它。
 
 | 佔位符 | 輸出 |
-|:----|:----|
+| :---- | :---- |
 | `#{disk_percentage}` | 已用百分比，例如 `55%` |
 | `#{disk_icon}` | 目前用量層級的圖示 |
 | `#{disk_fg_color}` | 用量層級的前景樣式 |
@@ -130,7 +130,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 `@disk_revamped_<metric>_label` 在某個指標的值不為空時，在它之前列印圖示或文字。把 `@disk_revamped_icons` 設為 `nerd`，會給下面每個指標加上 Nerd Font 圖示。指標自己的標籤優先於整套圖示，留空的標籤表示預設值，所以圖示仍然保留。把標籤設為 `off`，就既不顯示標籤也不顯示圖示。預設的 `ascii` 不加標籤。指標有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在指令選項中用連字號書寫，例如 `--fill-rate-label`。
 
 | 指標 | `nerd` 圖示 |
-|:----|:----------|
+| :---- | :---------- |
 | `percentage` | U+F02CA |
 | `used` | U+F01BC |
 | `total` | U+F01BC |
@@ -161,7 +161,7 @@ set -g @disk_revamped_fixed_width 'on'
 層級樣式預設為空，所以在你設定之前 `#{disk_fg_color}` 和 `#{disk_bg_color}` 不會輸出任何內容。下面的配色把低對應為綠色，中為黃色，高為紅色：
 
 | 主題 | 低 | 中 | 高 |
-|:----|:----|:----|:----|
+| :---- | :---- | :---- | :---- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @disk_revamped_fixed_width 'on'
 每個值放進一個樣式裏，例如 `set -g @disk_revamped_low_fg_color '#[fg=#a6e3a1]'`。
 
 | 指令 | 作用 |
-|:----|:----|
+| :---- | :---- |
 | `disk-revamped apply` | 綁定彈窗按鍵並立即填充佔位符；入口檔案在 tmux 載入插件時執行它 |
 | `disk-revamped list` | 列印 `apply` 會發送的所有指令，不做任何改動；`--json` 輸出一個物件 |
 | `disk-revamped status NAME` | 列印一個佔位符，例如 `percentage`、`used` 或 `graph`；狀態列執行它 |
@@ -196,7 +196,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 讀取
 
 | 選項 | 預設值 | 含義 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_mount` | `/` | 用量類佔位符報告的掛載點；macOS 上 `/` 是唯讀的系統卷，設為 `/System/Volumes/Data` 才能看到你的檔案佔用的空間 |
 | `@disk_revamped_mounts` | empty | `#{disk_mounts}` 的掛載點，空格或逗號分隔；不存在的會被忽略 |
 | `@disk_revamped_interval` | `30` | 讀數保持新鮮的秒數 |
@@ -208,7 +208,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 層級
 
 | 選項 | 預設值 | 含義 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_medium_thresh` | `70` | 層級變為中的用量百分比 |
 | `@disk_revamped_high_thresh` | `90` | 層級變為高的用量百分比，也是發送通知的閾值 |
 | `@disk_revamped_low_icon` | `▰▱▱` | 低層級的圖示 |
@@ -224,11 +224,11 @@ set -g @disk_revamped_fixed_width 'on'
 ### 格式和標籤
 
 | 選項 | 預設值 | 含義 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_percentage_format` | `%s%%` | 用量的 printf 格式 |
 | `@disk_revamped_size_format` | `%sG` | 低於 1024G 的容量的 printf 格式；從 1024G 起是帶一位小數的 T |
 | `@disk_revamped_inodes_format` | `i%s%%` | `#{disk_inodes}` 的 printf 格式 |
-| `@disk_revamped_separator` | `, ` | `#{disk_all}` 和 `#{disk_mounts}` 中磁碟之間的文字 |
+| `@disk_revamped_separator` | `,` | `#{disk_all}` 和 `#{disk_mounts}` 中磁碟之間的文字 |
 | `@disk_revamped_icons` | `ascii` | `nerd` 給每個值加上 Nerd Font 圖示 |
 | `@disk_revamped_<metric>_label` | empty | 列印在某個值之前的文字，僅在值不為空時 |
 | `@disk_revamped_fixed_width` | `off` | `on` 把每個數值在左側補到自然寬度，從 `9%` 變成 `42%` 時其餘部分不會移位 |
@@ -237,7 +237,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 按鍵和掃描
 
 | 選項 | 預設值 | 含義 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_popup_key` | `M-d` | 開啟詳情彈窗的前綴鍵。`off` 表示不綁定 |
 | `@disk_revamped_eat_key` | empty | 開啟最大項目彈窗的前綴鍵；留空或 `off` 表示不綁定 |
 | `@disk_revamped_eat_path` | the mount | 掃描所列出的資料夾 |
@@ -249,7 +249,7 @@ set -g @disk_revamped_fixed_width 'on'
 插件自己寫入這些選項，請不要設定它們。
 
 | 選項 | 內容 |
-|:----|:----|
+| :---- | :---- |
 | `@disk_revamped_published` | 狀態列使用的指標，載入時記錄，只讀取這些 |
 | `@disk_revamped_history` | `#{disk_graph}` 背後的最近讀數 |
 | `@disk_revamped_out_<metric>` | options 模式下每個指標的繪製結果 |
@@ -260,7 +260,7 @@ set -g @disk_revamped_fixed_width 'on'
 ## 按鍵綁定
 
 | 按鍵 | 作用 | 預設 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `prefix + M-d` | 在彈窗中開啟卡片：各數值和所有磁碟，按彈窗大小裁剪。按 Enter 關閉 | 已綁定 |
 | 未綁定 | 開啟最大項目彈窗。按 Enter 關閉 | `@disk_revamped_eat_key` |
 
@@ -380,19 +380,19 @@ set -g @disk_revamped_eat_key 'M-u'
 插件使用 POSIX `sh`。CI 在下面每一行上執行所有測試套件。
 
 | Shell | 狀態 |
-|:------|:----|
+| :------ | :---- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x，系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:----|:----|
+| :---- | :---- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，分別使用系統內建工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，分別使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:----|:-----|
+| :---- | :----- |
 | `make fmt` | 對每個指令碼執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，結果必須為零 |
 | `make test` | 用系統 `sh` 執行 bats 測試套件 |
@@ -419,7 +419,7 @@ set -g @disk_revamped_eat_key 'M-u'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

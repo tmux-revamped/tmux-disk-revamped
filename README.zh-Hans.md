@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-disk-revamped</h1>
 
-# tmux-disk-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示磁盘用量，绝不阻塞状态栏渲染。</strong>
 
@@ -42,7 +42,7 @@ $ disk-revamped status percentage
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | tmux | 3.2 或更高 | 家族的最低版本，以及弹窗 |
 | gum | 可选 | `disk-revamped` 的菜单、表格和颜色；没有它时所有命令输出纯文本 |
 | `df`、`du`、`sort` | 任意 | 用量和扫描，两个平台都自带 |
@@ -51,7 +51,7 @@ $ disk-revamped status percentage
 它可以在使用 BSD、GNU、uutils 或 BusyBox 工具的 Linux 和 macOS 上运行。每个数值都来自系统自带的工具：
 
 | 数值 | Linux | macOS |
-|:----|:------|:------|
+| :---- | :------ | :------ |
 | 用量、已用、总量、可用、增长速度 | `df -Pk` | `/bin/df -Pk` |
 | inode | `df -i` | `/bin/df -i` |
 | 所有磁盘 | `df -h` | `/bin/df -h` |
@@ -95,7 +95,7 @@ run-shell ~/.tmux/plugins/tmux-disk-revamped/disk-revamped.tmux
 插件显示磁盘用了多少，包括已用、可用和总空间、inode 用量、最近读数的图表、增长速度、写满所需时间以及所有磁盘的列表。状态栏打印 tmux 已持有的值，由后台读取来刷新它。
 
 | 占位符 | 输出 |
-|:----|:----|
+| :---- | :---- |
 | `#{disk_percentage}` | 已用百分比，例如 `55%` |
 | `#{disk_icon}` | 当前用量层级的图标 |
 | `#{disk_fg_color}` | 用量层级的前景样式 |
@@ -130,7 +130,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 `@disk_revamped_<metric>_label` 在某个指标的值不为空时，在它之前打印图标或文字。把 `@disk_revamped_icons` 设为 `nerd`，会给下面每个指标加上 Nerd Font 图标。指标自己的标签优先于整套图标，留空的标签表示默认值，所以图标仍然保留。把标签设为 `off`，就既不显示标签也不显示图标。默认的 `ascii` 不加标签。指标有 `percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts` 和 `all`，在命令选项中用连字符书写，例如 `--fill-rate-label`。
 
 | 指标 | `nerd` 图标 |
-|:----|:----------|
+| :---- | :---------- |
 | `percentage` | U+F02CA |
 | `used` | U+F01BC |
 | `total` | U+F01BC |
@@ -161,7 +161,7 @@ set -g @disk_revamped_fixed_width 'on'
 层级样式默认为空，所以在你设置之前 `#{disk_fg_color}` 和 `#{disk_bg_color}` 不会输出任何内容。下面的配色把低映射为绿色，中为黄色，高为红色：
 
 | 主题 | 低 | 中 | 高 |
-|:----|:----|:----|:----|
+| :---- | :---- | :---- | :---- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @disk_revamped_fixed_width 'on'
 每个值放进一个样式里，例如 `set -g @disk_revamped_low_fg_color '#[fg=#a6e3a1]'`。
 
 | 命令 | 作用 |
-|:----|:----|
+| :---- | :---- |
 | `disk-revamped apply` | 绑定弹窗按键并立即填充占位符；入口文件在 tmux 加载插件时运行它 |
 | `disk-revamped list` | 打印 `apply` 会发送的所有命令，不做任何改动；`--json` 输出一个对象 |
 | `disk-revamped status NAME` | 打印一个占位符，例如 `percentage`、`used` 或 `graph`；状态栏运行它 |
@@ -196,7 +196,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 读取
 
 | 选项 | 默认值 | 含义 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_mount` | `/` | 用量类占位符报告的挂载点；macOS 上 `/` 是只读的系统卷，设为 `/System/Volumes/Data` 才能看到你的文件占用的空间 |
 | `@disk_revamped_mounts` | empty | `#{disk_mounts}` 的挂载点，空格或逗号分隔；不存在的会被忽略 |
 | `@disk_revamped_interval` | `30` | 读数保持新鲜的秒数 |
@@ -208,7 +208,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 层级
 
 | 选项 | 默认值 | 含义 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_medium_thresh` | `70` | 层级变为中的用量百分比 |
 | `@disk_revamped_high_thresh` | `90` | 层级变为高的用量百分比，也是发送通知的阈值 |
 | `@disk_revamped_low_icon` | `▰▱▱` | 低层级的图标 |
@@ -224,11 +224,11 @@ set -g @disk_revamped_fixed_width 'on'
 ### 格式和标签
 
 | 选项 | 默认值 | 含义 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_percentage_format` | `%s%%` | 用量的 printf 格式 |
 | `@disk_revamped_size_format` | `%sG` | 低于 1024G 的容量的 printf 格式；从 1024G 起是带一位小数的 T |
 | `@disk_revamped_inodes_format` | `i%s%%` | `#{disk_inodes}` 的 printf 格式 |
-| `@disk_revamped_separator` | `, ` | `#{disk_all}` 和 `#{disk_mounts}` 中磁盘之间的文本 |
+| `@disk_revamped_separator` | `,` | `#{disk_all}` 和 `#{disk_mounts}` 中磁盘之间的文本 |
 | `@disk_revamped_icons` | `ascii` | `nerd` 给每个值加上 Nerd Font 图标 |
 | `@disk_revamped_<metric>_label` | empty | 打印在某个值之前的文本，仅在值不为空时 |
 | `@disk_revamped_fixed_width` | `off` | `on` 把每个数值在左侧补到自然宽度，从 `9%` 变成 `42%` 时其余部分不会移位 |
@@ -237,7 +237,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 按键和扫描
 
 | 选项 | 默认值 | 含义 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `@disk_revamped_popup_key` | `M-d` | 打开详情弹窗的前缀键。`off` 表示不绑定 |
 | `@disk_revamped_eat_key` | empty | 打开最大项目弹窗的前缀键；留空或 `off` 表示不绑定 |
 | `@disk_revamped_eat_path` | the mount | 扫描所列出的文件夹 |
@@ -249,7 +249,7 @@ set -g @disk_revamped_fixed_width 'on'
 插件自己写入这些选项，请不要设置它们。
 
 | 选项 | 内容 |
-|:----|:----|
+| :---- | :---- |
 | `@disk_revamped_published` | 状态栏使用的指标，加载时记录，只读取这些 |
 | `@disk_revamped_history` | `#{disk_graph}` 背后的最近读数 |
 | `@disk_revamped_out_<metric>` | options 模式下每个指标的渲染结果 |
@@ -260,7 +260,7 @@ set -g @disk_revamped_fixed_width 'on'
 ## 按键绑定
 
 | 按键 | 作用 | 默认 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `prefix + M-d` | 在弹窗中打开卡片：各数值和所有磁盘，按弹窗大小裁剪。按 Enter 关闭 | 已绑定 |
 | 未绑定 | 打开最大项目弹窗。按 Enter 关闭 | `@disk_revamped_eat_key` |
 
@@ -380,19 +380,19 @@ set -g @disk_revamped_eat_key 'M-u'
 插件使用 POSIX `sh`。CI 在下面每一行上运行所有测试套件。
 
 | Shell | 状态 |
-|:------|:----|
+| :------ | :---- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x，系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:----|:----|
+| :---- | :---- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，分别使用系统自带工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，分别使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:----|:-----|
+| :---- | :----- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，结果必须为零 |
 | `make test` | 用系统 `sh` 运行 bats 测试套件 |
@@ -419,7 +419,7 @@ set -g @disk_revamped_eat_key 'M-u'
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

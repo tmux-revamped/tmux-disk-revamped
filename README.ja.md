@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-disk-revamped</h1>
 
-# tmux-disk-revamped
+<div align="center">
 
 <strong>tmuxのステータスバーにディスク使用量を表示し、ステータスの描画を一切止めません。</strong>
 
@@ -42,7 +42,7 @@ $ disk-revamped status percentage
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:----|:------|:----|
+| :---- | :------ | :---- |
 | tmux | 3.2以降 | ファミリーの下限、およびポップアップ |
 | gum | 任意 | `disk-revamped`のメニュー、表、色。なければすべてのコマンドが平文で出力 |
 | `df`、`du`、`sort` | 任意 | 使用量とスキャン。どちらのプラットフォームにも標準搭載 |
@@ -51,7 +51,7 @@ $ disk-revamped status percentage
 BSD、GNU、uutils、BusyBoxのツールを使うLinuxとmacOSで動作します。各値はOSに標準で入っているものから取得します。
 
 | 値 | Linux | macOS |
-|:----|:------|:------|
+| :---- | :------ | :------ |
 | 使用率、使用量、総容量、空き容量、増加速度 | `df -Pk` | `/bin/df -Pk` |
 | inode | `df -i` | `/bin/df -i` |
 | すべてのディスク | `df -h` | `/bin/df -h` |
@@ -95,7 +95,7 @@ run-shell ~/.tmux/plugins/tmux-disk-revamped/disk-revamped.tmux
 ディスクがどれだけ埋まっているかを、使用量・空き容量・総容量、inodeの使用率、最近の読み取りのグラフ、増加速度、満杯までの時間、すべてのディスクの一覧とともに表示します。ステータスラインはtmuxがすでに持っている値を出力し、バックグラウンドの読み取りがそれを更新します。
 
 | プレースホルダー | 出力 |
-|:---------|:----|
+| :--------- | :---- |
 | `#{disk_percentage}` | 使用率。例: `55%` |
 | `#{disk_icon}` | 現在の使用率の階層のアイコン |
 | `#{disk_fg_color}` | 使用率の階層の前景スタイル |
@@ -130,7 +130,7 @@ set -g status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #
 `@disk_revamped_<metric>_label`は、値が空でないときだけ、メトリクスの前にアイコンや語を出力します。`@disk_revamped_icons`を`nerd`にすると、下のすべてのメトリクスにNerd Fontのグリフが付きます。メトリクス自身のラベルがセットより優先され、空に設定したラベルは既定値を意味するのでグリフが残ります。ラベルもグリフも出さないには、ラベルを`off`にします。既定の`ascii`ではラベルを付けません。メトリクスは`percentage`、`used`、`total`、`free`、`read`、`write`、`inodes`、`purgeable`、`graph`、`fill_rate`、`full_eta`、`mounts`、`all`で、コマンドのオプションでは`--fill-rate-label`のようにダッシュで書きます。
 
 | メトリクス | `nerd`のグリフ |
-|:------|:-----------|
+| :------ | :----------- |
 | `percentage` | U+F02CA |
 | `used` | U+F01BC |
 | `total` | U+F01BC |
@@ -161,7 +161,7 @@ set -g @disk_revamped_fixed_width 'on'
 階層のスタイルは既定では空なので、設定するまで`#{disk_fg_color}`と`#{disk_bg_color}`は何も出力しません。次のパレットは、低を緑、中を黄、高を赤に割り当てます。
 
 | テーマ | 低 | 中 | 高 |
-|:----|:----|:----|:----|
+| :---- | :---- | :---- | :---- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @disk_revamped_fixed_width 'on'
 各値はスタイルに入れます。例: `set -g @disk_revamped_low_fg_color '#[fg=#a6e3a1]'`
 
 | コマンド | 動作 |
-|:-----|:----|
+| :----- | :---- |
 | `disk-revamped apply` | ポップアップのキーを割り当ててプレースホルダーを今すぐ埋める。エントリーポイントがtmux読み込み時に実行 |
 | `disk-revamped list` | `apply`が送るコマンドをすべて表示し、何も変更しない。`--json`なら1つのオブジェクトを表示 |
 | `disk-revamped status NAME` | `percentage`、`used`、`graph`などのプレースホルダーを1つ表示。ステータスラインが実行 |
@@ -196,7 +196,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 読み取り
 
 | オプション | 既定値 | 意味 |
-|:------|:----|:----|
+| :------ | :---- | :---- |
 | `@disk_revamped_mount` | `/` | 使用率系のプレースホルダーが報告するマウント。macOSでは`/`は封印されたシステムボリュームなので、ファイルの使用量を見るには`/System/Volumes/Data`を指定 |
 | `@disk_revamped_mounts` | empty | `#{disk_mounts}`のマウント。空白またはカンマ区切り。存在しないものは除外 |
 | `@disk_revamped_interval` | `30` | 読み取りが新しいと見なされる秒数 |
@@ -208,7 +208,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### 階層
 
 | オプション | 既定値 | 意味 |
-|:------|:----|:----|
+| :------ | :---- | :---- |
 | `@disk_revamped_medium_thresh` | `70` | 階層が中になる使用率(%) |
 | `@disk_revamped_high_thresh` | `90` | 階層が高になる使用率(%)。通知もこの値で送る |
 | `@disk_revamped_low_icon` | `▰▱▱` | 低の階層のアイコン |
@@ -224,11 +224,11 @@ set -g @disk_revamped_fixed_width 'on'
 ### 書式とラベル
 
 | オプション | 既定値 | 意味 |
-|:------|:----|:----|
+| :------ | :---- | :---- |
 | `@disk_revamped_percentage_format` | `%s%%` | 使用率のprintf書式 |
 | `@disk_revamped_size_format` | `%sG` | 1024G未満の容量のprintf書式。1024Gからは小数1桁のテラバイト |
 | `@disk_revamped_inodes_format` | `i%s%%` | `#{disk_inodes}`のprintf書式 |
-| `@disk_revamped_separator` | `, ` | `#{disk_all}`と`#{disk_mounts}`でディスクの間に入れる文字列 |
+| `@disk_revamped_separator` | `,` | `#{disk_all}`と`#{disk_mounts}`でディスクの間に入れる文字列 |
 | `@disk_revamped_icons` | `ascii` | `nerd`にするとすべての値にNerd Fontのグリフを付ける |
 | `@disk_revamped_<metric>_label` | empty | 値の前に出す文字列。値が空でないときだけ |
 | `@disk_revamped_fixed_width` | `off` | `on`にすると各値を自然な幅まで左側で埋める。`9%`から`42%`に変わっても行の残りがずれない |
@@ -237,7 +237,7 @@ set -g @disk_revamped_fixed_width 'on'
 ### キーとスキャン
 
 | オプション | 既定値 | 意味 |
-|:------|:----|:----|
+| :------ | :---- | :---- |
 | `@disk_revamped_popup_key` | `M-d` | 詳細ポップアップを開くプレフィックスキー。`off`なら何も割り当てない |
 | `@disk_revamped_eat_key` | empty | 大きな項目のポップアップを開くプレフィックスキー。空または`off`なら何も割り当てない |
 | `@disk_revamped_eat_path` | the mount | スキャンが一覧にするフォルダー |
@@ -249,7 +249,7 @@ set -g @disk_revamped_fixed_width 'on'
 プラグインがこれらのオプションを自分で書き込みます。設定しないでください。
 
 | オプション | 内容 |
-|:------|:----|
+| :------ | :---- |
 | `@disk_revamped_published` | ステータスラインが使うメトリクス。読み込み時に記録され、それだけを読む |
 | `@disk_revamped_history` | `#{disk_graph}`の元になる最近の読み取り |
 | `@disk_revamped_out_<metric>` | optionsモードでの各メトリクスの描画済みの値 |
@@ -260,7 +260,7 @@ set -g @disk_revamped_fixed_width 'on'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:----|:----|:----|
+| :---- | :---- | :---- |
 | `prefix + M-d` | カードをポップアップで開く。値とすべてのディスクがポップアップに収まる。Enterで閉じる | 割り当て済み |
 | 未割り当て | 大きな項目のポップアップを開く。Enterで閉じる | `@disk_revamped_eat_key` |
 
@@ -380,19 +380,19 @@ set -g @disk_revamped_eat_key 'M-u'
 プラグインはPOSIX `sh`です。CIは次の各行ですべてのスイートを実行します。
 
 | シェル | 状態 |
-|:----|:----|
+| :---- | :---- |
 | `dash`、macOSの`/bin/sh` | 対応 |
 | `bash` 3.2と5.x、システムの`zsh`とHomebrewの`zsh` | 対応 |
 
 | システム | 状態 |
-|:-----|:----|
+| :----- | :---- |
 | macOS | Apple SiliconとIntelのTahoe。標準のツール、HomebrewのGNUツール、Homebrewのuutilsの各構成 |
 | Linux | x86_64とarm64のUbuntu 26.04。GNU coreutils、uutils、BusyBoxの各構成 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:-----|:-----|
+| :----- | :----- |
 | `make fmt` | すべてのスクリプトにshfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlintを指摘ゼロで実行 |
 | `make test` | システムの`sh`でbatsのスイート |
@@ -419,7 +419,7 @@ macOSでは、`brew bundle`が[`Brewfile`](Brewfile)にあるこれらのター�
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

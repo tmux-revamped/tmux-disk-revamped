@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-disk-revamped. What it is and
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`disk-revamped.tmux`](disk-revamped.tmux) | The entry point TPM runs: it runs `bin/disk-revamped apply` |
 | [`bin/disk-revamped`](bin/disk-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `scan`, `popup`, `eat`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup`, `eat` and `daemon` run without loading the interface modules |
 | [`lib/disk.sh`](lib/disk.sh) | Reading the settings and the stored reading, the readers for both systems, the figures, the placeholders with their labels and widths, the publisher's tick, the scan, the popups and the binding |
