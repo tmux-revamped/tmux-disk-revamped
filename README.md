@@ -156,6 +156,15 @@ set -g @disk_revamped_render 'options'
 set -g @disk_revamped_fixed_width 'on'
 ```
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@disk_revamped_medium` names; below the lower one, only those `@disk_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @disk_revamped_compact 'percentage fg_color'
+```
+
 ### Tier colors
 
 The tier styles are empty by default, so `#{disk_fg_color}` and `#{disk_bg_color}` print nothing until you set them. These palettes map low to green, medium to yellow and high to red:
@@ -202,6 +211,9 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | `@disk_revamped_interval` | `30` | Seconds a reading stays fresh |
 | `@disk_revamped_detail_interval` | `60` | Seconds the list of every disk stays fresh |
 | `@disk_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
+| `@disk_revamped_medium` | `percentage icon fg_color bg_color used total free` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@disk_revamped_compact` | `percentage icon fg_color bg_color` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@disk_revamped_history_length` | `20` | Readings kept for `#{disk_graph}` |
 | `@disk_revamped_notify` | `0` | `1` sends a notification when the usage reaches `@disk_revamped_high_thresh`, and again after it has fallen below it |
 

@@ -96,6 +96,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{disk_fg_color}#{disk_icon} #{disk_percentage}#[default] #{disk_used}/#{disk_total} #{disk_fill_rate}'
   var status-left '#{disk_graph} #S'
 
@@ -114,6 +115,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{disk_bg_color}#{disk_read}#{disk_write}#{disk_all}#{disk_free}#{disk_inodes}#{disk_purgeable}#{disk_full_eta}#{disk_mounts}'
 
   # Act
@@ -141,6 +143,7 @@ settled() {
 @test "plan - in options mode each placeholder becomes a read of the option the daemon fills" {
   # Arrange
   option popup_key off
+  var @revamped_breakpoints off
   option render options
   var status-right '#{disk_fg_color}#{disk_percentage} | #{disk_all}'
 
@@ -150,6 +153,37 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@disk_revamped_out_fg_color}#{E:@disk_revamped_out_percentage} | #{E:@disk_revamped_out_all}" ]]
   [[ "${lines[1]}" == "set-option -gq @disk_revamped_published percentage fg_color all" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{disk_percentage} #{disk_used} #{disk_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status percentage) #{?#{e|>=:#{client_width},200},#(${tool} status used),#{?#{e|>=:#{client_width},120},#(${tool} status used),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @disk_revamped_published percentage used graph" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact graph
+  var @revamped_breakpoints '80 100'
+  var status-right '#{disk_percentage}#{disk_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@disk_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@disk_revamped_out_percentage},}}#{E:@disk_revamped_out_graph}" ]]
 }
 
 @test "plan - a render mode the plugin does not know means jobs" {
@@ -407,6 +441,7 @@ settled() {
 @test "plan - the same placeholder twice is replaced twice and recorded once" {
   # Arrange
   option popup_key off
+  var @revamped_breakpoints off
   var status-left '#{disk_free} #{disk_free}'
 
   # Act

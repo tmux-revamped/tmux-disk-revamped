@@ -156,6 +156,15 @@ set -g @disk_revamped_render 'options'
 set -g @disk_revamped_fixed_width 'on'
 ```
 
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@disk_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@disk_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @disk_revamped_compact 'percentage fg_color'
+```
+
 ### 层级颜色
 
 层级样式默认为空，所以在你设置之前 `#{disk_fg_color}` 和 `#{disk_bg_color}` 不会输出任何内容。下面的配色把低映射为绿色，中为黄色，高为红色：
@@ -202,6 +211,9 @@ set -g @disk_revamped_fixed_width 'on'
 | `@disk_revamped_interval` | `30` | 读数保持新鲜的秒数 |
 | `@disk_revamped_detail_interval` | `60` | 所有磁盘列表保持新鲜的秒数 |
 | `@disk_revamped_render` | `jobs` | `options` 读取已发布的选项，而不是运行 `#()` 调用；其他值都按 `jobs` 处理 |
+| `@disk_revamped_medium` | `percentage icon fg_color bg_color used total free` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@disk_revamped_compact` | `percentage icon fg_color bg_color` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@disk_revamped_history_length` | `20` | `#{disk_graph}` 保留的读数个数 |
 | `@disk_revamped_notify` | `0` | `1` 表示用量达到 `@disk_revamped_high_thresh` 时发送通知，回落后再次达到时会再发 |
 

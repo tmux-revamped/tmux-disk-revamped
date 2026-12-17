@@ -30,6 +30,8 @@ reading:
   --interval SECONDS          how long a reading stays fresh
   --detail-interval SECONDS   how long the list of every disk stays fresh
   --render MODE               jobs or options
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
   --history-length COUNT      readings kept for the graph
   --notify 0|1                1 sends a notification at the high threshold
 
@@ -85,6 +87,15 @@ tmux options:
   @disk_revamped_detail_interval    seconds the list of every disk stays
                                     fresh (default 60)
   @disk_revamped_render             jobs or options (default jobs)
+  @disk_revamped_medium             placeholders a client between the two
+                                    breakpoints shows (default percentage
+                                    icon fg_color bg_color used total free)
+  @disk_revamped_compact            placeholders a client below the lower
+                                    breakpoint shows (default percentage
+                                    icon fg_color bg_color)
+  @revamped_breakpoints             the two widths in columns that pick
+                                    the full, medium and compact forms,
+                                    shared by the family (default 120 200)
   @disk_revamped_history_length     readings kept for the graph (default 20)
   @disk_revamped_notify             1 sends a notification at the high
                                     threshold (default 0)
@@ -127,7 +138,11 @@ notes:
   the status line uses. With --render options each placeholder reads a tmux
   option that a background process fills on every tick, so a status refresh
   starts no process. On macOS / is the sealed system volume: --mount
-  <path> shows the space your files use.
+  <path> shows the space your files use. A client narrower
+  than the higher breakpoint shows only the placeholders --medium names,
+  and one narrower than the lower breakpoint only those --compact names;
+  all keeps every one, off none, and @revamped_breakpoints off shows every
+  placeholder at any width.
 
 examples:
   disk-revamped status percentage

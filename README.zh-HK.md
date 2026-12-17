@@ -156,6 +156,15 @@ set -g @disk_revamped_render 'options'
 set -g @disk_revamped_fixed_width 'on'
 ```
 
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@disk_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@disk_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @disk_revamped_compact 'percentage fg_color'
+```
+
 ### 層級顏色
 
 層級樣式預設為空，所以在你設定之前 `#{disk_fg_color}` 和 `#{disk_bg_color}` 不會輸出任何內容。下面的配色把低對應為綠色，中為黃色，高為紅色：
@@ -202,6 +211,9 @@ set -g @disk_revamped_fixed_width 'on'
 | `@disk_revamped_interval` | `30` | 讀數保持新鮮的秒數 |
 | `@disk_revamped_detail_interval` | `60` | 所有磁碟列表保持新鮮的秒數 |
 | `@disk_revamped_render` | `jobs` | `options` 讀取已發布的選項，而不是執行 `#()` 呼叫；其他值都按 `jobs` 處理 |
+| `@disk_revamped_medium` | `percentage icon fg_color bg_color used total free` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@disk_revamped_compact` | `percentage icon fg_color bg_color` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（欄數），整個系列共用；`off` 保持完整形式 |
 | `@disk_revamped_history_length` | `20` | `#{disk_graph}` 保留的讀數個數 |
 | `@disk_revamped_notify` | `0` | `1` 表示用量達到 `@disk_revamped_high_thresh` 時發送通知，回落後再次達到時會再發 |
 

@@ -156,6 +156,15 @@ set -g @disk_revamped_render 'options'
 set -g @disk_revamped_fixed_width 'on'
 ```
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@disk_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@disk_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @disk_revamped_compact 'percentage fg_color'
+```
+
 ### 階層の色
 
 階層のスタイルは既定では空なので、設定するまで`#{disk_fg_color}`と`#{disk_bg_color}`は何も出力しません。次のパレットは、低を緑、中を黄、高を赤に割り当てます。
@@ -202,6 +211,9 @@ set -g @disk_revamped_fixed_width 'on'
 | `@disk_revamped_interval` | `30` | 読み取りが新しいと見なされる秒数 |
 | `@disk_revamped_detail_interval` | `60` | すべてのディスクの一覧が新しいと見なされる秒数 |
 | `@disk_revamped_render` | `jobs` | `options`は`#()`の呼び出しの代わりに公開済みオプションを読む。それ以外の値は`jobs` |
+| `@disk_revamped_medium` | `percentage icon fg_color bg_color used total free` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@disk_revamped_compact` | `percentage icon fg_color bg_color` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@disk_revamped_history_length` | `20` | `#{disk_graph}`が保持する読み取りの数 |
 | `@disk_revamped_notify` | `0` | `1`にすると使用率が`@disk_revamped_high_thresh`に達したときに通知する。下回ったあとは再び通知 |
 

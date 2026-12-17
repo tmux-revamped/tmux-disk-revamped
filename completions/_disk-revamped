@@ -25,6 +25,8 @@ _disk_revamped() {
     '--eat-key[key of the largest items popup]:value:' \
     '--mount[mount the usage reports]:value:' \
     '--mounts[mounts that #{disk_mounts} lists]:value:' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--interval[seconds a reading stays fresh]:value:' \
     '--detail-interval[seconds the list of every disk stays fresh]:value:' \
     '--render[jobs or options]:value:(jobs options)' \

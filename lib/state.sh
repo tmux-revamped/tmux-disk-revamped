@@ -9,6 +9,8 @@ mount	/
 interval	30
 detail_interval	60
 render	jobs
+medium	percentage icon fg_color bg_color used total free
+compact	percentage icon fg_color bg_color
 percentage_format	%s%%
 size_format	%sG
 medium_thresh	70
@@ -58,7 +60,7 @@ fill_rate_width
 full_eta_width
 mounts_width
 all_width'
-DISK_REVAMPED_NAMES='popup_key eat_key mount interval detail_interval render percentage_format size_format medium_thresh high_thresh low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color separator mounts inodes_format history_length icons fixed_width notify eat_path eat_count eat_interval percentage_label used_label total_label free_label read_label write_label inodes_label purgeable_label graph_label fill_rate_label full_eta_label mounts_label all_label percentage_width used_width total_width free_width read_width write_width inodes_width purgeable_width graph_width fill_rate_width full_eta_width mounts_width all_width'
+DISK_REVAMPED_NAMES='popup_key eat_key mount interval detail_interval render medium compact percentage_format size_format medium_thresh high_thresh low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color separator mounts inodes_format history_length icons fixed_width notify eat_path eat_count eat_interval percentage_label used_label total_label free_label read_label write_label inodes_label purgeable_label graph_label fill_rate_label full_eta_label mounts_label all_label percentage_width used_width total_width free_width read_width write_width inodes_width purgeable_width graph_width fill_rate_width full_eta_width mounts_width all_width'
 DISK_REVAMPED_CARRIED='mount interval detail_interval render percentage_format size_format medium_thresh high_thresh low_icon medium_icon high_icon low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color separator mounts inodes_format history_length icons fixed_width notify eat_path eat_count eat_interval percentage_label used_label total_label free_label read_label write_label inodes_label purgeable_label graph_label fill_rate_label full_eta_label mounts_label all_label percentage_width used_width total_width free_width read_width write_width inodes_width purgeable_width graph_width fill_rate_width full_eta_width mounts_width all_width'
 DISK_REVAMPED_LIVE='percent used total free read write inodes purgeable mounts_list all fill_rate full_eta history rd_raw wr_raw io_ts used_raw fill_ts eat notified percent_ts percent_lock percent_lock_ts all_ts eat_ts published'
 DISK_REVAMPED_S_popup_key='M-d'
@@ -67,6 +69,9 @@ DISK_REVAMPED_S_mount='/'
 DISK_REVAMPED_S_interval='30'
 DISK_REVAMPED_S_detail_interval='60'
 DISK_REVAMPED_S_render='jobs'
+DISK_REVAMPED_S_medium='percentage icon fg_color bg_color used total free'
+DISK_REVAMPED_S_compact='percentage icon fg_color bg_color'
+DISK_REVAMPED_S_breakpoints=''
 DISK_REVAMPED_S_percentage_format='%s%%'
 DISK_REVAMPED_S_size_format='%sG'
 DISK_REVAMPED_S_medium_thresh='70'

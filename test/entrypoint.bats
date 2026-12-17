@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-d and turns the placeholder into its job, which shows the usage" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{disk_percentage} #{disk_used}/#{disk_total} end'
 
   # Act
@@ -39,6 +40,26 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/disk-revamped' status percentage) #('${ROOT}/bin/disk-revamped' status used)/#('${ROOT}/bin/disk-revamped' status total) end" ]]
   wait_for host_shows "55% 55G/100G end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g status-right '[#{disk_percentage}][#{disk_used}][#{disk_all}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[55%][55G][/ 55%, /data 30%]' 150 '[55%][55G][]' 90 '[55%][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -58,6 +79,7 @@ everything() {
 
 @test "entrypoint - the list of every disk and the graph reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{disk_all} #{disk_graph} end'
 
   # Act
@@ -155,6 +177,7 @@ everything() {
     *) tmux set-option -g "@disk_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @disk_revamped_render options
   tmux set-option -g status-right '#{disk_percentage} end'
 
@@ -165,7 +188,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@disk_revamped_out_percentage} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@disk_revamped_out_percentage},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

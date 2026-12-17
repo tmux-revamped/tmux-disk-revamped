@@ -19,7 +19,7 @@ DISK_REVAMPED_DISK_LOADED=1
 . "${REVAMPED_LIB}/notify.sh"
 
 disk_revamped_format() {
-  printf '%s\n' "${DISK_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${DISK_REVAMPED_LIVE}" '{ printf "%s#{@disk_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@disk_revamped_%s}", name[i] } }'
+  printf '%s\n' "${DISK_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${DISK_REVAMPED_LIVE}" '{ printf "%s#{@disk_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@disk_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 disk_revamped_resolve() {
@@ -38,6 +38,7 @@ disk_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -393,26 +394,12 @@ disk_revamped_plan_keys() {
 }
 
 disk_revamped_replaced() {
-  printf '%s\n' "$1" | DISK_REVAMPED_PUT="${DISK_REVAMPED_JOB}" awk -v mode="${DISK_REVAMPED_S_render}" -v kinds="${DISK_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["DISK_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{disk_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@disk_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${DISK_REVAMPED_S_breakpoints}"
+  if [ "${DISK_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" '#{E:@disk_revamped_out_' '}' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" "#(${DISK_REVAMPED_JOB} status " ')' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}"
 }
 
 disk_revamped_used() {
