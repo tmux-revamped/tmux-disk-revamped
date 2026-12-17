@@ -278,17 +278,29 @@ none 0 0 0 - /'
   holds io_ts 1000010
 }
 
-@test "readers - macOS has no counters, so read and write stay empty" {
+@test "readers - on macOS the rates come from the block storage drivers, leaving disk images out" {
   # Arrange
   macos
   df_says "-Pk /" "${BSD_USAGE}"
+  local first second
+  first="$(ioreg_sample 104857600 1048576 5000000000)"
+  second="$(ioreg_sample 209715200 11534336 9000000000)"
+  says ioreg "${first}"
   option published "read write"
+  tool refresh
+  holds rd_raw 102400
+  holds wr_raw 1024
+  says ioreg "${second}"
+  later 10
 
   # Act
   tool refresh
 
   # Assert
-  holds read ""
+  holds read "10.0MB/s"
+  holds write "1.0MB/s"
+  run grep -c 'ioreg -c IOBlockStorageDriver -r -w 0 -d 2' "${FAKE}/asked"
+  [[ "${output}" == "2" ]]
   run grep -c 'diskstats' "${FAKE}/asked"
   [[ "${output}" == "0" ]]
 }

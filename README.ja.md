@@ -55,7 +55,7 @@ BSD、GNU、uutils、BusyBoxのツールを使うLinuxとmacOSで動作します
 | 使用率、使用量、総容量、空き容量、増加速度 | `df -Pk` | `/bin/df -Pk` |
 | inode | `df -i` | `/bin/df -i` |
 | すべてのディスク | `df -h` | `/bin/df -h` |
-| 読み書きの速度 | `/proc/diskstats`、`/sys/block`のデバイス全体 | なし |
+| 読み書きの速度 | `/proc/diskstats`、`/sys/block`のデバイス全体 | `ioreg -c IOBlockStorageDriver`、ディスクイメージは除外 |
 | パージ可能な容量 | なし | `diskutil info` |
 
 macOSは`/bin/df`を読むため、`PATH`の先頭にGNU coreutilsがあっても影響しません。情報源がなければプレースホルダーは空になり、`disk-revamped doctor`がそれを示します。

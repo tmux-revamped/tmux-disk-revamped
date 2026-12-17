@@ -14,7 +14,7 @@ Guidance for anyone, human or agent, changing tmux-disk-revamped. What it is and
 | [`lib/state.sh`](lib/state.sh) | Every global, including `DISK_REVAMPED_SETTINGS`, the table of setting names and defaults, `DISK_REVAMPED_LIVE`, the names of the options that hold the reading, and `DISK_REVAMPED_KINDS` |
 | [`lib/core.sh`](lib/core.sh) | The version |
 | [`lib/`](lib) | Every other file is the shared library, identical in every member |
-| [`test/readers.bats`](test/readers.bats), [`test/disk.bats`](test/disk.bats), [`test/plan.bats`](test/plan.bats), [`test/commands.bats`](test/commands.bats) | The readers on both systems, every placeholder with its labels and widths, the binding with both render modes, the daemon and the popups, and every command, against a stand-in tmux from [`test/disk_helpers.bash`](test/disk_helpers.bash) that keeps options in a file, with stand-ins for `df`, `diskutil`, `du`, `stty` and `notify-send`, a `cat` that serves `/proc/diskstats`, and a `date` that follows a clock the test sets |
+| [`test/readers.bats`](test/readers.bats), [`test/disk.bats`](test/disk.bats), [`test/plan.bats`](test/plan.bats), [`test/commands.bats`](test/commands.bats) | The readers on both systems, every placeholder with its labels and widths, the binding with both render modes, the daemon and the popups, and every command, against a stand-in tmux from [`test/disk_helpers.bash`](test/disk_helpers.bash) that keeps options in a file, with stand-ins for `df`, `diskutil`, `ioreg`, `du`, `stty` and `notify-send`, a `cat` that serves `/proc/diskstats`, and a `date` that follows a clock the test sets |
 | [`test/entrypoint.bats`](test/entrypoint.bats), [`test/keys.bats`](test/keys.bats) | The plugin on a private tmux server, with each key pressed through a second tmux attached to it, in both render modes; both share [`test/server_helpers.bash`](test/server_helpers.bash), whose stand-ins give the same figures on macOS and Linux |
 | [`screens/`](screens) | The tapes and the recording's tmux config. `prepare.sh` copies the plugin to a neutral folder and writes stand-ins for `df`, `diskutil`, `osascript` and `du` |
 | [`examples/`](examples) | A status line to copy |
@@ -45,7 +45,7 @@ Guidance for anyone, human or agent, changing tmux-disk-revamped. What it is and
 - The macOS readers call `/bin/df`, so GNU coreutils first on `PATH` does not break them. Linux and macOS both read `df -Pk`, and a size is the used, available or total kilobytes rounded up to a whole gigabyte, as GNU `df -BG` rounds. From 1024G a size prints as terabytes with one decimal, whatever `@disk_revamped_size_format` says.
 - On macOS `/` is the sealed system volume, so `@disk_revamped_mount` set to `/System/Volumes/Data` shows the space the person's files use.
 - The usage is the first `NN%` field from the fifth field on, with the three fields before it as total, used and available, so a device name that holds spaces still parses. The inode usage is the last `NN%` of the first row of `df -i` that has one: a Linux row has one, a macOS row has the block usage and the inode usage.
-- The read and write rates are Linux only: `/proc/diskstats` summed over the devices in `/sys/block`, leaving out `loop`, `ram`, `dm-` and `zram`, in kilobytes, each reading compared with the one before it. A counter that went backwards is a rate of zero, and a reading in the same second as the one before keeps the rates it had. The rate prints in `KB/s`, or in `MB/s` with one decimal from 1024.
+- The read and write rates come from `/proc/diskstats` on Linux, summed over the devices in `/sys/block`, leaving out `loop`, `ram`, `dm-` and `zram`, and on macOS from the `Bytes (Read)` and `Bytes (Write)` counters of `ioreg -c IOBlockStorageDriver -r -w 0 -d 2`, summed over the drivers whose media is not a disk image, since a disk image's reads also count on the disk that holds it. Both are kept in kilobytes, printed with `%.0f` so awk never writes a large count in exponent form, and each reading is compared with the one before it. A counter that went backwards is a rate of zero, and a reading in the same second as the one before keeps the rates it had. The rate prints in `KB/s`, or in `MB/s` with one decimal from 1024.
 - The fill rate is the change in used kilobytes since the previous reading, in gigabytes per hour with one decimal, signed; a rate of zero prints nothing. The time until full is the available space over the rate as printed, in whole hours, and only while the disk is filling. The first reading has neither, and a reading in the same second as the one before keeps the rate and the time until full it had.
 - The list of every disk keeps the rows of `df -h` whose filesystem starts with `/dev/`, leaving out `/Volumes/` on macOS and `/boot` and `/snap` on Linux, as `mount usage`; a mount name that holds spaces is cut at its first space.
 - `@disk_revamped_mounts` lists its mounts that exist, space or comma separated, in one `df -Pk` call, and labels each row with the name given.
@@ -63,8 +63,8 @@ Guidance for anyone, human or agent, changing tmux-disk-revamped. What it is and
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-19:
+As of 2026-12-17:
 
-- `#{disk_read}` and `#{disk_write}` work on Linux only, from `/proc/diskstats`: macOS has no per-disk read and write counters. No screen records them, because the screens are recorded on macOS.
+- No screen records `#{disk_read}` and `#{disk_write}` yet.
 - `#{disk_purgeable}` works on macOS only, from `diskutil info`, and a macOS whose `diskutil info` prints no purgeable line gives an empty value. No Linux source exists.
 - The popups end in `read -r`, which a `default-shell` such as fish does not take.

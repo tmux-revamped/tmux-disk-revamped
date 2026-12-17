@@ -42,7 +42,7 @@ setup() {
   fake_df df
   fake_df bsd-df
   linux
-  harness_hide diskutil notify-send osascript
+  harness_hide diskutil ioreg notify-send osascript
 }
 
 quiet() {
@@ -114,6 +114,18 @@ diskstats() {
 /proc/diskstats) printf \"cat %s\\n\" \"\$1\" >>\"${FAKE}"'/asked"; exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.diskstats" ;;
 *) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
 esac'
+}
+
+ioreg_sample() {
+  printf '%s\n' \
+    '+-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x1, registered, matched, active, busy 0 (0 ms), retain 6>' \
+    '      "Statistics" = {"Operations (Write)"=0,"Bytes (Read)"=0,"Bytes (Write)"=0}' \
+    '+-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x2, registered, matched, active, busy 0 (1 ms), retain 8>' \
+    "  |   \"Statistics\" = {\"Operations (Write)\"=9,\"Bytes (Read)\"=$1,\"Errors (Write)\"=0,\"Bytes (Write)\"=$2}" \
+    '  +-o APPLE SSD AP0512Z Media  <class IOMedia, id 0x3, registered, matched, active, busy 0 (1 ms), retain 13>' \
+    '+-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x4, registered, matched, active, busy 0 (1 ms), retain 8>' \
+    "  |   \"Statistics\" = {\"Bytes (Read)\"=$3,\"Bytes (Write)\"=$3}" \
+    '  +-o Apple Disk Image Media  <class IOMedia, id 0x5, registered, matched, active, busy 0 (1 ms), retain 12>'
 }
 
 block_device() {

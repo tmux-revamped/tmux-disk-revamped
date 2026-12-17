@@ -55,7 +55,7 @@ It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure c
 | Usage, used, total, free, fill rate | `df -Pk` | `/bin/df -Pk` |
 | Inodes | `df -i` | `/bin/df -i` |
 | Every disk | `df -h` | `/bin/df -h` |
-| Read and write rates | `/proc/diskstats`, whole devices from `/sys/block` | none |
+| Read and write rates | `/proc/diskstats`, whole devices from `/sys/block` | `ioreg -c IOBlockStorageDriver`, disk images left out |
 | Purgeable space | none | `diskutil info` |
 
 macOS reads `/bin/df`, so GNU coreutils first on `PATH` does not change it. A missing source leaves its placeholder empty, and `disk-revamped doctor` names it.

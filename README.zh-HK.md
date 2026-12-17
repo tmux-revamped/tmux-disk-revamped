@@ -55,7 +55,7 @@ $ disk-revamped status percentage
 | 用量、已用、總量、可用、增長速度 | `df -Pk` | `/bin/df -Pk` |
 | inode | `df -i` | `/bin/df -i` |
 | 所有磁碟 | `df -h` | `/bin/df -h` |
-| 讀寫速度 | `/proc/diskstats`，來自 `/sys/block` 的整碟裝置 | 無 |
+| 讀寫速度 | `/proc/diskstats`，來自 `/sys/block` 的整碟裝置 | `ioreg -c IOBlockStorageDriver`，不含磁碟映像 |
 | 可清除空間 | 無 | `diskutil info` |
 
 macOS 讀取 `/bin/df`，因此 `PATH` 裏 GNU coreutils 排在前面也不受影響。缺少來源時對應的佔位符為空，`disk-revamped doctor` 會指出。

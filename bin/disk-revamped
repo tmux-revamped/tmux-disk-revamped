@@ -224,7 +224,7 @@ disk_revamped_doctor_df() {
 
 disk_revamped_doctor_macos() {
   disk_revamped_doctor_source diskutil "reads the purgeable space" "without it #{disk_purgeable} stays empty"
-  revamped_doctor_line io warn "macOS has no per-disk counters, so read and write stay empty"
+  disk_revamped_doctor_source ioreg "holds the read and write counters" "without it #{disk_read} and #{disk_write} stay empty"
 }
 
 disk_revamped_doctor_linux() {

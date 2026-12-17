@@ -22,7 +22,7 @@ once when tmux loads the plugin, which binds the popup keys in one tmux call and
 .PP
 A status call prints the stored reading at once. When the reading is older than the interval it starts one in the background, so the status line never waits. The inodes, the purgeable space, the fill rate, the mounts and the per-disk rates are read only for a placeholder the status line uses. Run with no command on a terminal, the tool offers a menu.
 .PP
-The read and write rates come from /proc/diskstats on Linux, summed over the whole devices in /sys/block, and compare each reading with the one before it; macOS has no such counters, so they stay empty there. The purgeable space comes from diskutil on macOS and is empty on Linux.
+The read and write rates come from /proc/diskstats on Linux, summed over the whole devices in /sys/block, and from the byte counters of ioreg -c IOBlockStorageDriver on macOS, leaving disk images out; each reading is compared with the one before it. The purgeable space comes from diskutil on macOS and is empty on Linux.
 .SH COMMANDS
 .TP
 .B apply

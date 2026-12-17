@@ -454,10 +454,11 @@ done"
   [[ "${output}" =~ terminal\ +ok\ +the\ card\ fits\ its\ mounts\ to\ the\ popup ]]
 }
 
-@test "commands - doctor on macOS checks diskutil and says macOS has no per-disk counters" {
+@test "commands - doctor on macOS checks diskutil and ioreg" {
   # Arrange
   macos
   quiet diskutil ':'
+  quiet ioreg ':'
 
   # Act
   tool doctor
@@ -465,10 +466,10 @@ done"
   # Assert
   [[ "${status}" -eq 0 ]]
   [[ "${output}" =~ diskutil\ +ok\ +.*,\ reads\ the\ purgeable\ space ]]
-  [[ "${output}" =~ io\ +warn\ +macOS\ has\ no\ per-disk\ counters ]]
+  [[ "${output}" =~ ioreg\ +ok\ +.*,\ holds\ the\ read\ and\ write\ counters ]]
 }
 
-@test "commands - doctor says what a missing diskutil costs" {
+@test "commands - doctor says what a missing diskutil and a missing ioreg cost" {
   # Arrange
   macos
 
@@ -477,6 +478,7 @@ done"
 
   # Assert
   [[ "${output}" =~ diskutil\ +warn\ +without\ it\ \#\{disk_purgeable\}\ stays\ empty ]]
+  [[ "${output}" =~ ioreg\ +warn\ +without\ it\ \#\{disk_read\}\ and\ \#\{disk_write\}\ stay\ empty ]]
 }
 
 @test "commands - doctor exits 1 when df is missing" {

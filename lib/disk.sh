@@ -499,6 +499,10 @@ disk_revamped_raw_blocks() {
 }
 
 disk_revamped_raw_io() {
+  if revamped_is_macos; then
+    disk_revamped_raw_read ioreg ioreg -c IOBlockStorageDriver -r -w 0 -d 2
+    return 0
+  fi
   disk_revamped_raw_blocks
   disk_revamped_raw_read diskstats cat /proc/diskstats
 }
@@ -529,7 +533,7 @@ disk_revamped_gather() {
     DISK_REVAMPED_DUE="${DISK_REVAMPED_DUE} purgeable"
     disk_revamped_raw_read purgeable diskutil info "${DISK_REVAMPED_S_mount}"
   fi
-  if revamped_is_linux && disk_revamped_wanted read write; then
+  if disk_revamped_wanted read write; then
     DISK_REVAMPED_DUE="${DISK_REVAMPED_DUE} io"
     disk_revamped_raw_io
   fi
@@ -561,6 +565,7 @@ disk_revamped_figures() {
       return last
     }
     function joined(list, item) { return list (list == "" ? "" : sep) item }
+    function after_equals(text) { sub(/.*=/, "", text); return text + 0 }
     index($0, mark) == 1 { section = substr($0, length(mark) + 1); next }
     section == "usage" && !have_usage {
       for (i = 5; i <= NF; i++) {
@@ -587,6 +592,13 @@ disk_revamped_figures() {
     section == "blocks" && $1 != "" && $1 !~ /^(loop|ram|dm-|zram)/ { whole[$1] = 1 }
     section == "diskstats" { has_io = 1 }
     section == "diskstats" && ($3 in whole) { reads += $6; writes += $10 }
+    section == "ioreg" { has_io = 1; in_bytes = 1 }
+    section == "ioreg" && match($0, /"Bytes \(Read\)"=[0-9]+/) { pending_read = after_equals(substr($0, RSTART, RLENGTH)); pending = 1 }
+    section == "ioreg" && match($0, /"Bytes \(Write\)"=[0-9]+/) { pending_write = after_equals(substr($0, RSTART, RLENGTH)) }
+    section == "ioreg" && pending && /<class IOMedia,/ {
+      pending = 0
+      if (tolower($0) !~ /disk image/) { reads += pending_read; writes += pending_write }
+    }
     section == "all" && ++all_rows > 1 {
       if (mac) {
         if ($1 ~ /^\/dev\// && $9 !~ /^\/Volumes\//) { everything = joined(everything, $9 " " $5) }
@@ -627,8 +639,8 @@ disk_revamped_figures() {
         }
       }
       if (has_io) {
-        rd_raw = int(reads / 2)
-        wr_raw = int(writes / 2)
+        rd_raw = sprintf("%.0f", in_bytes ? int(reads / 1024) : int(reads / 2))
+        wr_raw = sprintf("%.0f", in_bytes ? int(writes / 1024) : int(writes / 2))
         io_ts = now
         if (prev_io ~ /^[0-9]+$/ && prev_rd ~ /^[0-9]+$/ && prev_wr ~ /^[0-9]+$/) {
           secs = now - prev_io
