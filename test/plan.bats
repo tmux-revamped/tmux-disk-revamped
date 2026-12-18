@@ -348,6 +348,25 @@ settled() {
   holds out_used_compact "55G"
 }
 
+@test "plan - the daemon publishes a placeholder without short forms in its full form only" {
+  # Arrange
+  df_says "-Pk /" "${GNU_USAGE}"
+  option published "icon"
+  option low_icon 'I'
+  option medium_icon 'I'
+  option high_icon 'I'
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_icon "I"
+  run sent '@disk_revamped_out_icon_'
+  [[ "${output}" == "0" ]]
+}
+
 @test "plan - a published mount name has its hash and its percent sign doubled" {
   # Arrange
   df_says "-Pk /" "${GNU_USAGE}"
