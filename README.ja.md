@@ -398,7 +398,7 @@ set -g @disk_revamped_eat_key 'M-u'
 
 | システム | 状態 |
 | :----- | :---- |
-| macOS | Apple SiliconとIntelのTahoe。標準のツール、HomebrewのGNUツール、Homebrewのuutilsの各構成 |
+| macOS | Apple SiliconのTahoe。標準のツール、HomebrewのGNUツール、Homebrewのuutilsの各構成 |
 | Linux | x86_64とarm64のUbuntu 26.04。GNU coreutils、uutils、BusyBoxの各構成 |
 
 ## 開発
