@@ -158,7 +158,7 @@ set -g @disk_revamped_fixed_width 'on'
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@disk_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@disk_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではラベルと余白を省き、コンパクトの形では速度を数値と単位の頭文字(例:`1.5M`)に、増加率を符号付きの数値に、一覧を最初のディスクに、グラフを直近5回の読み取りに縮めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@disk_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@disk_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ set -g @disk_revamped_compact 'percentage fg_color'
 | :----- | :---- |
 | `disk-revamped apply` | ポップアップのキーを割り当ててプレースホルダーを今すぐ埋める。エントリーポイントがtmux読み込み時に実行 |
 | `disk-revamped list` | `apply`が送るコマンドをすべて表示し、何も変更しない。`--json`なら1つのオブジェクトを表示 |
-| `disk-revamped status NAME` | `percentage`、`used`、`graph`などのプレースホルダーを1つ表示。ステータスラインが実行 |
+| `disk-revamped status NAME [FORM]` | `percentage`、`used`、`graph`などのプレースホルダーを1つ表示。`medium`または`compact`を付けるとその形で表示。ステータスラインが実行 |
 | `disk-revamped refresh` | 今すぐディスクを読み取り、どれだけ埋まっているかを表示 |
 | `disk-revamped card` | すべてを今すぐ読み取り、値ごとに1行、続けてすべてのディスクをターミナルに収めて表示 |
 | `disk-revamped scan` | スキャン対象のパスにある大きな項目をサイズ付きで一覧表示 |

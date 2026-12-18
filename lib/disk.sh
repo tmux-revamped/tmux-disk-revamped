@@ -368,9 +368,51 @@ disk_revamped_label() {
   DISK_REVAMPED_LABEL=$(printf '%b' "${DISK_REVAMPED_GLYPH}")
 }
 
+disk_revamped_drop_first() {
+  disk_revamped_drop_first_item="${DISK_REVAMPED_HISTORY%% *}"
+  DISK_REVAMPED_HISTORY="${DISK_REVAMPED_HISTORY#"${disk_revamped_drop_first_item}"}"
+  DISK_REVAMPED_HISTORY="${DISK_REVAMPED_HISTORY# }"
+}
+
+disk_revamped_compact_graph() {
+  disk_revamped_compact_graph_keep="${DISK_REVAMPED_S_history}"
+  DISK_REVAMPED_HISTORY="${DISK_REVAMPED_S_history}"
+  disk_revamped_compact_graph_count=0
+  while [ -n "${DISK_REVAMPED_HISTORY}" ]; do
+    disk_revamped_drop_first
+    disk_revamped_compact_graph_count=$((disk_revamped_compact_graph_count + 1))
+  done
+  DISK_REVAMPED_HISTORY="${DISK_REVAMPED_S_history}"
+  while [ "${disk_revamped_compact_graph_count}" -gt "${DISK_REVAMPED_COMPACT_GRAPH}" ]; do
+    disk_revamped_drop_first
+    disk_revamped_compact_graph_count=$((disk_revamped_compact_graph_count - 1))
+  done
+  DISK_REVAMPED_S_history="${DISK_REVAMPED_HISTORY}"
+  disk_revamped_value_graph
+  DISK_REVAMPED_S_history="${disk_revamped_compact_graph_keep}"
+}
+
+disk_revamped_compact() {
+  case "$1" in
+  read | write) DISK_REVAMPED_OUT="${DISK_REVAMPED_OUT%B/s}" ;;
+  fill_rate) DISK_REVAMPED_OUT="${DISK_REVAMPED_OUT%/h}" ;;
+  mounts | all) DISK_REVAMPED_OUT="${DISK_REVAMPED_OUT%%"${DISK_REVAMPED_S_separator}"*}" ;;
+  graph) disk_revamped_compact_graph ;;
+  *) : ;;
+  esac
+}
+
 disk_revamped_output() {
   disk_revamped_value "$1" || return
   [ -n "${DISK_REVAMPED_OUT}" ] || return 0
+  case "${DISK_REVAMPED_FORM}" in
+  medium) return 0 ;;
+  compact)
+    disk_revamped_compact "$1"
+    return 0
+    ;;
+  *) ;;
+  esac
   case " ${DISK_REVAMPED_LABELLED} " in
   *" $1 "*) disk_revamped_own "$1" ;;
   *) return 0 ;;
@@ -396,10 +438,10 @@ disk_revamped_plan_keys() {
 disk_revamped_replaced() {
   revamped_publish_breakpoints "${DISK_REVAMPED_S_breakpoints}"
   if [ "${DISK_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" '#{E:@disk_revamped_out_' '}' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" '#{E:@disk_revamped_out_' '}' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}" "${DISK_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" "#(${DISK_REVAMPED_JOB} status " ')' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{disk_' "${DISK_REVAMPED_METRICS}" "#(${DISK_REVAMPED_JOB} status " ')' "${DISK_REVAMPED_S_medium}" "${DISK_REVAMPED_S_compact}" "${DISK_REVAMPED_SHORT}" ' '
 }
 
 disk_revamped_used() {
@@ -843,6 +885,10 @@ disk_revamped_own() {
 }
 
 disk_revamped_status() {
+  case "${2:-}" in
+  medium | compact) DISK_REVAMPED_FORM="$2" ;;
+  *) DISK_REVAMPED_FORM=full ;;
+  esac
   disk_revamped_load || return
   disk_revamped_now
   disk_revamped_limit
@@ -851,6 +897,21 @@ disk_revamped_status() {
     revamped_cache_refresh_if_stale percent "${DISK_REVAMPED_LIMIT}" disk_revamped_refresh || :
   fi
   disk_revamped_show "$1"
+}
+
+disk_revamped_publish_forms() {
+  DISK_REVAMPED_FORM=full
+  disk_revamped_output "$1"
+  revamped_publish_add "@disk_revamped_out_$1" "${DISK_REVAMPED_OUT}"
+  case " ${DISK_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for DISK_REVAMPED_FORM in medium compact; do
+    disk_revamped_output "$1"
+    revamped_publish_add "@disk_revamped_out_$1_${DISK_REVAMPED_FORM}" "${DISK_REVAMPED_OUT}"
+  done
+  DISK_REVAMPED_FORM=full
 }
 
 disk_revamped_publish() {
@@ -863,8 +924,7 @@ disk_revamped_publish() {
     disk_revamped_publish_rest="${disk_revamped_publish_rest#"${disk_revamped_publish_metric}"}"
     disk_revamped_publish_rest="${disk_revamped_publish_rest# }"
     [ -n "${disk_revamped_publish_metric}" ] || continue
-    disk_revamped_output "${disk_revamped_publish_metric}"
-    revamped_publish_add "@disk_revamped_out_${disk_revamped_publish_metric}" "${DISK_REVAMPED_OUT}"
+    disk_revamped_publish_forms "${disk_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }

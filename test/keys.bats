@@ -110,6 +110,7 @@ scanned() {
 
 @test "keys - in options mode the status line reads options a daemon fills" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting render options
   tmux set-option -g status-right '#{disk_percentage} | #{disk_used} end'
 

@@ -53,9 +53,11 @@ disk-revamped - usage, free space and fill rate in the status bar
 usage:
   disk-revamped apply         bind the keys and fill the placeholders
   disk-revamped list          print what apply would send to tmux
-  disk-revamped status NAME   print one placeholder: percentage, icon,
-                              fg_color, bg_color, used, total, free, read,
-                              write, all, inodes, purgeable, graph,
+  disk-revamped status NAME [FORM]
+                              print one placeholder, in its medium or
+                              compact FORM when one is given: percentage,
+                              icon, fg_color, bg_color, used, total, free,
+                              read, write, all, inodes, purgeable, graph,
                               fill_rate, full_eta or mounts
   disk-revamped refresh       read the disk now for the status line
   disk-revamped card          print every figure as a table
@@ -434,7 +436,7 @@ disk_revamped_scan_command() {
 
 disk_revamped_status_command() {
   [ -n "${1:-}" ] || disk_revamped_usage "no placeholder given" || return
-  disk_revamped_status "$1"
+  disk_revamped_status "$1" "${2:-}"
 }
 
 disk_revamped_daemon_command() {
@@ -555,7 +557,7 @@ disk_revamped_run() {
   [ -z "${disk_revamped_json}" ] || [ "${1:-}" = list ] || disk_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) disk_revamped_apply ;;
-  status) disk_revamped_status_command "${2:-}" ;;
+  status) disk_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) disk_revamped_popup ;;
   eat) disk_revamped_eat ;;
   daemon) disk_revamped_daemon_command ;;

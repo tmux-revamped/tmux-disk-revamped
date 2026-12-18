@@ -321,6 +321,84 @@ shows() {
   [[ -z "${output}" ]]
 }
 
+@test "disk - the medium form prints the value with no label and no padding" {
+  # Arrange
+  sampled 55
+  option percentage_label 'disk:'
+  option fixed_width on
+
+  # Act
+  tool status percentage medium
+
+  # Assert
+  [[ "${output}" == "55%" ]]
+}
+
+@test "disk - the compact form cuts a rate to its figure and the unit's first letter" {
+  # Arrange
+  sampled 55
+  option read 1.5MB/s
+  option read_label 'r:'
+
+  # Act
+  tool status read compact
+
+  # Assert
+  [[ "${output}" == "1.5M" ]]
+}
+
+@test "disk - the compact form cuts the fill rate to its signed figure" {
+  # Arrange
+  sampled 55
+  option fill_rate 1.0
+
+  # Act
+  tool status fill_rate compact
+
+  # Assert
+  [[ "${output}" == "+1.0G" ]]
+}
+
+@test "disk - the compact form of a list of disks keeps only the first" {
+  # Arrange
+  sampled 55
+  option separator ', '
+  option all "/ 55%$(printf '\037')/data 30%"
+
+  # Act
+  tool status all compact
+
+  # Assert
+  [[ "${output}" == "/ 55%" ]]
+}
+
+@test "disk - the compact form of the graph draws only the last five readings" {
+  # Arrange
+  local low mid
+  sampled 55
+  option history "10 20 30 40 50 60 70"
+  low=$(printf '\342\226\202')
+  mid=$(printf '\342\226\204')
+
+  # Act
+  tool status graph compact
+
+  # Assert
+  [[ "${output}" == "${low}${low}${mid}${mid}${mid}" ]]
+}
+
+@test "disk - a form the status command does not know prints the full form" {
+  # Arrange
+  sampled 55
+  option percentage_label 'disk:'
+
+  # Act
+  tool status percentage wide
+
+  # Assert
+  [[ "${output}" == "disk: 55%" ]]
+}
+
 @test "disk - the nerd icon set labels every metric with its glyph, and a label of its own wins" {
   # Arrange
   option icons nerd

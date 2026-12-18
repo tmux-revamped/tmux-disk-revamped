@@ -158,7 +158,7 @@ set -g @disk_revamped_fixed_width 'on'
 
 ### 狀態列寬度
 
-較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@disk_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@disk_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+較窄的用戶端先繪製較短的形式，再隱藏佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。中等形式省去標籤和填充；精簡形式還把速率縮成數值和單位首字母（例如 `1.5M`），把增長率縮成帶符號的數值，把列表縮成第一個磁碟，把圖表縮成最近五次讀數。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@disk_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@disk_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ set -g @disk_revamped_compact 'percentage fg_color'
 | :---- | :---- |
 | `disk-revamped apply` | 綁定彈窗按鍵並立即填充佔位符；入口檔案在 tmux 載入插件時執行它 |
 | `disk-revamped list` | 列印 `apply` 會發送的所有指令，不做任何改動；`--json` 輸出一個物件 |
-| `disk-revamped status NAME` | 列印一個佔位符，例如 `percentage`、`used` 或 `graph`；狀態列執行它 |
+| `disk-revamped status NAME [FORM]` | 列印一個佔位符，例如 `percentage`、`used` 或 `graph`，給出 `medium` 或 `compact` 時列印該形式；狀態列執行它 |
 | `disk-revamped refresh` | 立即讀取磁碟並說明用了多少 |
 | `disk-revamped card` | 立即讀取全部內容，每個數值一行，然後是所有磁碟，按終端機大小裁剪 |
 | `disk-revamped scan` | 列出掃描路徑下最大的項目及其大小 |

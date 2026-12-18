@@ -32,7 +32,7 @@ Bind the popup keys and replace the status placeholders now. In the options rend
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading: percentage, icon, fg_color, bg_color, used, total, read, write, all, free, inodes, purgeable, graph, fill_rate, full_eta, mounts. The status line runs it, and it starts a reading in the background when the stored one is older than the interval. A name that is none of them prints nothing.
+Print one placeholder from the stored reading: percentage, icon, fg_color, bg_color, used, total, read, write, all, free, inodes, purgeable, graph, fill_rate, full_eta, mounts. The status line runs it, and it starts a reading in the background when the stored one is older than the interval. A name that is none of them prints nothing. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the label and the padding, and compact also cuts a rate to its figure and the first letter of its unit, the fill rate to its signed figure, a list to its first disk and the graph to its last five readings; any other second argument prints the full form.
 .TP
 .B refresh
 Read the disk now, read the details the status line uses, store the reading and say how full the disk is.

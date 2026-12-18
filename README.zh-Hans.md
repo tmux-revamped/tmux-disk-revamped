@@ -158,7 +158,7 @@ set -g @disk_revamped_fixed_width 'on'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@disk_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@disk_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式省去标签和填充；紧凑形式还把速率缩成数值和单位首字母（例如 `1.5M`），把增长率缩成带符号的数值，把列表缩成第一个磁盘，把图表缩成最近五次读数。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@disk_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@disk_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ set -g @disk_revamped_compact 'percentage fg_color'
 | :---- | :---- |
 | `disk-revamped apply` | 绑定弹窗按键并立即填充占位符；入口文件在 tmux 加载插件时运行它 |
 | `disk-revamped list` | 打印 `apply` 会发送的所有命令，不做任何改动；`--json` 输出一个对象 |
-| `disk-revamped status NAME` | 打印一个占位符，例如 `percentage`、`used` 或 `graph`；状态栏运行它 |
+| `disk-revamped status NAME [FORM]` | 打印一个占位符，例如 `percentage`、`used` 或 `graph`，给出 `medium` 或 `compact` 时打印该形式；状态栏运行它 |
 | `disk-revamped refresh` | 立即读取磁盘并说明用了多少 |
 | `disk-revamped card` | 立即读取全部内容，每个数值一行，然后是所有磁盘，按终端大小裁剪 |
 | `disk-revamped scan` | 列出扫描路径下最大的项目及其大小 |
