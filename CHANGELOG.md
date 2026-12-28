@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.1.0](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v4.0.2...v4.1.0) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([9809654](https://github.com/tmux-revamped/tmux-disk-revamped/commit/9809654549a3eb009743b4837834147539e29c08))
+* offer no file after a fish option's value ([407e956](https://github.com/tmux-revamped/tmux-disk-revamped/commit/407e9569a59b297145d7053a6019b5961f22a55b))
+
+### Features
+
+* draw shorter disk forms on narrow clients ([22af2f7](https://github.com/tmux-revamped/tmux-disk-revamped/commit/22af2f794f4801d990f47ab45d4694e0e7cb54cb))
+* drop detail placeholders on narrow clients ([592d1fb](https://github.com/tmux-revamped/tmux-disk-revamped/commit/592d1fb979002b1fa5db3631aaa6869641d61ae5))
+* read disk read and write rates on macOS ([3022c8f](https://github.com/tmux-revamped/tmux-disk-revamped/commit/3022c8fa92937e63d5b2909bdaa8e96d6915fda1))
+
 ## [4.0.2](https://github.com/tmux-revamped/tmux-disk-revamped/compare/v4.0.1...v4.0.2) (2026-11-30)
 
 ### Bug Fixes
